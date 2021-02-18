@@ -24,9 +24,9 @@ const messages = defineMessages({
   test: 'Test',
   settinguppushover: 'Setting Up Pushover Notifications',
   settinguppushoverDescription:
-    'To setup Pushover you need to <RegisterApplicationLink>register an application</RegisterApplicationLink> and get the access token.\
-    When setting up the application you can use one of the icons in the <IconLink>public folder</IconLink> on github.\
-    You also need the pushover user token which can be found on the start page when you log in.',
+    'To configure Pushover notifications, you need to <RegisterApplicationLink>register an application</RegisterApplicationLink> and get the access token.\
+    When setting up the application, you can use one of the icons in the <IconLink>public folder</IconLink> on GitHub.\
+    You also need the Pushover user token, which can be found on the start page when you log in.',
   notificationtypes: 'Notification Types',
 });
 
