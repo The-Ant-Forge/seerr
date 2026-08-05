@@ -153,7 +153,7 @@ Base path: `/api/v1` — full spec at `/api-docs`
 ## Git & Upstream
 
 ### Repository status
-This is a **standalone repository** (detached from the GitHub fork of seerr-team/seerr). The `upstream` git remote is retained for cherry-picking useful commits.
+This is a **standalone repository** (detached from the GitHub fork of seerr-team/seerr). The `upstream` git remote is retained for merging upstream releases.
 
 ### Branch strategy
 
@@ -164,15 +164,30 @@ This is a **standalone repository** (detached from the GitHub fork of seerr-team
 | `upstream/develop` | Upstream reference — fetch with `git fetch upstream` |
 
 ### Incorporating upstream changes
-We cherry-pick individual commits rather than merging, because the histories have diverged too far. PRs are not sent upstream.
+**We merge upstream release tags. Do not go back to cherry-picking.** PRs are not sent
+upstream.
+
+We cherry-picked for a long time, and it rotted: `git merge-base` never advances under
+cherry-picking, so each release's three-way merge reached further back than the last and
+cost more. By v3.4.1 we were carrying 52 *adapted* copies of upstream commits that then
+conflicted against their own originals. The v3.4.1 merge reset the base — keep it that way.
 
 ```bash
-git fetch upstream
-git log upstream/develop --oneline          # review new commits
-git cherry-pick <sha>                       # pick what we need
+git fetch upstream --tags
+git log --oneline v<current>..upstream/develop      # review what is new
+git switch -c chore/resync-upstream-v<next>
+git config rerere.enabled true                      # record resolutions
+git merge v<next>                                   # a release tag, not develop
+pnpm build && pnpm test && pnpm audit:spec          # all three must pass
 ```
 
-When cherry-picking, watch for:
+Compute the conflict surface against `git merge-base`, **never** against the last release
+tag — measuring against the tag understates it badly.
+
+See `docs/Spec-Upstream-v3.4.1-Migration.md` for the full worked example, including the
+resolution decisions and the traps.
+
+When merging or cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)
 - Dependency version mismatches (we may be ahead or behind upstream)
 - Migration conflicts (we have custom migrations that upstream doesn't)
