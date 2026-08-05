@@ -2181,6 +2181,27 @@ components:
       name: X-Api-Key
 
 paths:
+  /:
+    get:
+      summary: API root
+      description: Returns the API name and version. Unauthenticated.
+      security: []
+      tags:
+        - public
+      responses:
+        '200':
+          description: API information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  api:
+                    type: string
+                    example: Seerr API
+                  version:
+                    type: string
+                    example: '1.0'
   /status:
     get:
       summary: Get Seerr status
@@ -3316,6 +3337,24 @@ paths:
                     timestamp:
                       type: string
                       example: '2020-12-15T16:20:00.069Z'
+    delete:
+      summary: Clear all log files
+      description: |
+        Deletes every regular file in the log directory. Symlinks, directories and
+        files held open by the logger are skipped. Requires the `ADMIN` permission.
+      tags:
+        - settings
+      responses:
+        '200':
+          description: Logs cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logs cleared.
   /settings/notifications/email:
     get:
       summary: Get email notification settings
@@ -4955,6 +4994,53 @@ paths:
       responses:
         '204':
           description: Succesfully removed media item
+  /blacklist/collection/{collectionId}:
+    post:
+      summary: Add collection to blocklist
+      description: |
+        **DEPRECATED**: Use `/blocklist/collection/{collectionId}` instead. This endpoint will be deprecated soon.
+      deprecated: true
+      tags:
+        - blocklist
+      parameters:
+        - in: path
+          name: collectionId
+          description: Collection ID
+          required: true
+          example: '1424991'
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Successfully added collection to blocklist
+        '500':
+          description: Error adding collection to blocklist
+    delete:
+      summary: Remove collection from blocklist
+      description: |
+        **DEPRECATED**: Use `/blocklist/collection/{collectionId}` instead. This endpoint will be deprecated soon.
+      deprecated: true
+      tags:
+        - blocklist
+      parameters:
+        - in: path
+          name: collectionId
+          description: Collection ID
+          required: true
+          example: '1424991'
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Successfully removed collection from blocklist
+        '500':
+          description: Error removing collection from blocklist
   /blocklist/collection/{collectionId}:
     post:
       summary: Add collection to blocklist

@@ -176,6 +176,29 @@ When cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)
 - Dependency version mismatches (we may be ahead or behind upstream)
 - Migration conflicts (we have custom migrations that upstream doesn't)
+- **`seerr-api.yml` — the worst merge hazard in the repo.** Our custom endpoints are
+  documented only in our fork, so resolving that file in upstream's favour silently
+  deletes them. `express-openapi-validator` runs with `validateRequests: true`, so an
+  undocumented route is rejected with 404/405 before its handler runs: the build
+  passes, every test passes, and the UI keeps rendering buttons that do nothing.
+  This has happened twice (`286b414b` killed Following, Backup & Restore, Resync and
+  Remove All for six weeks). Always run the guard afterwards:
+
+  ```bash
+  pnpm build:server && pnpm audit:spec
+  ```
+
+  It diffs the spec against the real Express route tree and exits non-zero on any
+  gap in either direction.
+
+### Unlabelled upstream security patches
+Upstream ships security fixes as merge commits titled only `"Merge commit from fork"`
+with an empty body — no advisory, no label, no release-note entry. Check for them
+when reviewing upstream:
+
+```bash
+git log v<last>..upstream/develop --merges --format='%h %s' | grep -i 'from fork'
+```
 
 ### Versioning convention
 
