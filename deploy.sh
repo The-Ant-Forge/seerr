@@ -54,7 +54,7 @@ done
 cp "$SRC/package.json"        "$DEST/"
 cp "$SRC/pnpm-lock.yaml"     "$DEST/"
 cp "$SRC/seerr-api.yml"      "$DEST/"
-cp "$SRC/next.config.js"     "$DEST/"
+cp "$SRC/next.config.ts"     "$DEST/"
 cp "$SRC/postcss.config.js"  "$DEST/"
 cp "$SRC/tailwind.config.js" "$DEST/"
 
@@ -63,9 +63,9 @@ cp "$SRC/Seerr-Tray.ps1"    "$DEST/"
 cp "$SRC/Seerr-Tray.vbs"    "$DEST/"
 cp "$SRC/public/favicon.ico" "$DEST/seerr.ico"
 
-# Prepare script (bin/prepare.js) needs to exist for the lifecycle hook
+# Prepare script (bin/prepare.mjs) needs to exist for the lifecycle hook
 mkdir -p "$DEST/bin"
-cp "$SRC/bin/prepare.js" "$DEST/bin/"
+cp "$SRC/bin/prepare.mjs" "$DEST/bin/"
 
 # Install production dependencies (preserves pnpm symlink structure)
 echo "==> Installing production dependencies..."
