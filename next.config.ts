@@ -13,13 +13,19 @@ const nextConfig: NextConfig = {
     ],
   },
   transpilePackages: ['country-flag-icons'],
-  turbopack: {
-    rules: {
-      '*.svg': {
-        loaders: ['@svgr/webpack'],
-        as: '*.js',
-      },
-    },
+  // We build with `next build --webpack` (see 999de4c1 — Turbopack SSR
+  // externalizes transitive deps), so the webpack SVGR rule is the one that
+  // actually runs. Without it `import Logo from './x.svg'` resolves to Next's
+  // static-image object instead of a component and every <Logo /> throws
+  // "Element type is invalid". The turbopack rule is kept for `next dev`.
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.svg$/,
+      issuer: /\.(js|ts)x?$/,
+      use: ['@svgr/webpack'],
+    });
+
+    return config;
   },
   turbopack: {
     rules: {
