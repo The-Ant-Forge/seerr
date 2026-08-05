@@ -78,13 +78,13 @@ Summary of changes :
       environment:
         - LOG_LEVEL=debug
         - TZ=Asia/Tashkent
-        - PORT=5055 #optional
+        - PORT=3819 #optional
       ports:
-        - 5055:5055
+        - 3819:3819
       volumes:
         - /path/to/appdata/config:/app/config
       healthcheck:
-        test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+        test: wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1
         start_period: 20s
         timeout: 3s
         interval: 15s
@@ -99,8 +99,8 @@ Summary of changes :
     --init \
     -e LOG_LEVEL=debug \
     -e TZ=Asia/Tashkent \
-    -e PORT=5055 \
-    -p 5055:5055 \
+    -e PORT=3819 \
+    -p 3819:3819 \
     -v /path/to/appdata/config:/app/config \
     --restart unless-stopped \
     ghcr.io/seerr-team/seerr:latest
@@ -124,11 +124,11 @@ Summary of changes :
         - LOG_LEVEL=debug
         - TZ=Asia/Tashkent
       ports:
-        - 5055:5055
+        - 3819:3819
       volumes:
         - seerr-data:/app/config
       healthcheck:
-        test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+        test: wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1
         start_period: 20s
         timeout: 3s
         interval: 15s
@@ -147,8 +147,8 @@ Summary of changes :
     --init `
     -e LOG_LEVEL=debug `
     -e TZ=Asia/Tashkent `
-    -e PORT=5055 `
-    -p 5055:5055 `
+    -e PORT=3819 `
+    -p 3819:3819 `
     -v seerr-data:/app/config `
     --restart unless-stopped `
     ghcr.io/seerr-team/seerr:latest
@@ -162,8 +162,8 @@ Summary of changes :
     --init ^
     -e LOG_LEVEL=debug ^
     -e TZ=Asia/Tashkent ^
-    -e PORT=5055 ^
-    -p 5055:5055 ^
+    -e PORT=3819 ^
+    -p 3819:3819 ^
     -v seerr-data:/app/config ^
     --restart unless-stopped ^
     ghcr.io/seerr-team/seerr:latest

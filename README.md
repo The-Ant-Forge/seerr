@@ -111,7 +111,7 @@ Please follow our [migration guide](https://docs.seerr.dev/migration-guide) for 
 
 ## API Documentation
 
-You can access the API documentation from your local Seerr install at http://localhost:5055/api-docs
+You can access the API documentation from your local Seerr install at http://localhost:3819/api-docs
 
 ## Community
 

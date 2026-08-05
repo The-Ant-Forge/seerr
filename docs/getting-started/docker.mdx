@@ -59,11 +59,11 @@ docker run -d \
   --init \
   -e LOG_LEVEL=debug \
   -e TZ=Asia/Tashkent \
-  -e PORT=5055 \
-  -p 5055:5055 \
+  -e PORT=3819 \
+  -p 3819:3819 \
   -v /path/to/appdata/config:/app/config \
   --restart unless-stopped \
-  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1" \
+  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1" \
   --health-start-period 20s \
   --health-timeout 3s \
   --health-interval 15s \
@@ -71,7 +71,7 @@ docker run -d \
   ghcr.io/seerr-team/seerr:latest
 ```
 
-The argument `-e PORT=5055` is optional.
+The argument `-e PORT=3819` is optional.
 
 To run the container as a specific user/group, you may optionally add `--user=[ user | user:group | uid | uid:gid | user:gid | uid:group ]` to the above command.
 
@@ -112,13 +112,13 @@ services:
     environment:
       - LOG_LEVEL=debug
       - TZ=Asia/Tashkent
-      - PORT=5055 #optional
+      - PORT=3819 #optional
     ports:
-      - 5055:5055
+      - 3819:3819
     volumes:
       - /path/to/appdata/config:/app/config
     healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      test: wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1
       start_period: 20s
       timeout: 3s
       interval: 15s
@@ -177,11 +177,11 @@ docker run -d `
   --init `
   -e LOG_LEVEL=debug `
   -e TZ=Asia/Tashkent `
-  -e PORT=5055 `
-  -p 5055:5055 `
+  -e PORT=3819 `
+  -p 3819:3819 `
   -v seerr-data:/app/config `
   --restart unless-stopped `
-  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1" `
+  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1" `
   --health-start-period 20s `
   --health-timeout 3s `
   --health-interval 15s `
@@ -189,7 +189,7 @@ docker run -d `
   ghcr.io/seerr-team/seerr:latest
 ```
 
-The argument `-e PORT=5055` is optional.
+The argument `-e PORT=3819` is optional.
 
 #### Updating:
 
@@ -215,11 +215,11 @@ docker run -d ^
   --init ^
   -e LOG_LEVEL=debug ^
   -e TZ=Asia/Tashkent ^
-  -e PORT=5055 ^
-  -p 5055:5055 ^
+  -e PORT=3819 ^
+  -p 3819:3819 ^
   -v seerr-data:/app/config ^
   --restart unless-stopped ^
-  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1" ^
+  --health-cmd "wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1" ^
   --health-start-period 20s ^
   --health-timeout 3s ^
   --health-interval 15s ^
@@ -227,7 +227,7 @@ docker run -d ^
   ghcr.io/seerr-team/seerr:latest
 ```
 
-The argument `-e PORT=5055` is optional.
+The argument `-e PORT=3819` is optional.
 
 #### Updating:
 
@@ -258,11 +258,11 @@ services:
       - LOG_LEVEL=debug
       - TZ=Asia/Tashkent
     ports:
-      - 5055:5055
+      - 3819:3819
     volumes:
       - seerr-data:/app/config
     healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      test: wget --no-verbose --tries=1 --spider http://localhost:3819/api/v1/settings/public || exit 1
       start_period: 20s
       timeout: 3s
       interval: 15s

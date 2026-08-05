@@ -44,7 +44,7 @@ servers:
   - url: '{server}/api/v1'
     variables:
       server:
-        default: http://localhost:5055
+        default: http://localhost:3819
 
 components:
   schemas:
@@ -3333,7 +3333,7 @@ paths:
                       example: info
                     message:
                       type: string
-                      example: Server ready on port 5055
+                      example: Server ready on port 3819
                     timestamp:
                       type: string
                       example: '2020-12-15T16:20:00.069Z'

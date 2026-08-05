@@ -4,13 +4,13 @@
 
 param(
     [string]$SeerrDir = $PSScriptRoot,
-    [int]$Port = 0  # 0 = auto-detect from $env:PORT or default 5055
+    [int]$Port = 0  # 0 = auto-detect from $env:PORT or default 3819
 )
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-# Resolve port: param > $env:PORT > 5055 (matches server/index.ts logic)
+# Resolve port: param > $env:PORT > 3819 (matches server/index.ts logic)
 if ($Port -eq 0) {
     $Port = if ($env:PORT) { [int]$env:PORT } else { 3819 }
 }

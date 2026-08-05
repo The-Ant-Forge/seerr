@@ -70,6 +70,6 @@ COPY --chown=node:node --from=build /app/dist ./dist
 RUN touch config/DOCKER && \
   echo "{\"commitTag\": \"${COMMIT_TAG}\"}" > committag.json
 
-EXPOSE 5055
+EXPOSE 3819
 
 CMD [ "npm", "start" ]

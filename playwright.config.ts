@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5055',
+    baseURL: 'http://localhost:3819',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
-    port: 5055,
+    port: 3819,
     reuseExistingServer: !process.env.CI,
   },
 });
