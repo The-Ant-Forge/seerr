@@ -422,6 +422,39 @@ class PlexTvAPI extends ExternalAPI {
     }
   }
 
+  /**
+   * Every item on the watchlist, following pagination.
+   *
+   * Plex caps `X-Plex-Container-Size` (it rejects anything above ~120), so a single
+   * `getWatchlist()` call silently truncates. Any caller that needs to *find* a
+   * specific entry — rather than render one page of them — must paginate, otherwise
+   * it reports "not on the watchlist" for anything past the first page.
+   *
+   * Prefer this over `getWatchlist()` unless you are deliberately serving one page
+   * to the UI (see routes/discover.ts and routes/user/index.ts).
+   */
+  public async getAllWatchlistItems(): Promise<PlexWatchlistItem[]> {
+    const pageSize = 50;
+    const items: PlexWatchlistItem[] = [];
+    let offset = 0;
+    let totalSize = 0;
+
+    do {
+      const response = await this.getWatchlist({ size: pageSize, offset });
+      items.push(...response.items);
+      totalSize = response.totalSize;
+      offset += pageSize;
+
+      // getWatchlist() swallows its own errors and returns an empty page, so
+      // without this an API failure would spin until offset passed totalSize.
+      if (response.items.length === 0) {
+        break;
+      }
+    } while (offset < totalSize);
+
+    return items;
+  }
+
   public async removeFromWatchlist(ratingKey: string): Promise<boolean> {
     try {
       await this.axios.put('/actions/removeFromWatchlist', undefined, {

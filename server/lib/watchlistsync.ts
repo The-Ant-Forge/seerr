@@ -86,22 +86,7 @@ class WatchlistSync {
 
     const plexTvApi = new PlexTvAPI(user.plexToken);
 
-    // Fetch all watchlist items, paginating if necessary
-    const allItems: Awaited<ReturnType<PlexTvAPI['getWatchlist']>>['items'] =
-      [];
-    const pageSize = 50;
-    let offset = 0;
-    let totalSize = 0;
-
-    do {
-      const response = await plexTvApi.getWatchlist({
-        size: pageSize,
-        offset,
-      });
-      allItems.push(...response.items);
-      totalSize = response.totalSize;
-      offset += pageSize;
-    } while (offset < totalSize);
+    const allItems = await plexTvApi.getAllWatchlistItems();
 
     if (allItems.length === 0) return;
 
