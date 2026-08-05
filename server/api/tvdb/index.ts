@@ -250,9 +250,13 @@ class Tvdb extends ExternalAPI implements TvShowProvider {
 
       return { ...tmdbTvShow, seasons };
     } catch (error) {
-      logger.error(
-        `Failed to enrich TMDB show with TVDB data: ${error.message} token: ${this.token}`
-      );
+      // Never log this.token — it is a bearer token whose JWT payload also
+      // carries the TVDB API key, and log files get shared when troubleshooting.
+      logger.error('Failed to enrich TMDB show with TVDB data', {
+        label: 'Tvdb',
+        tvdbId,
+        errorMessage: error.message,
+      });
       return tmdbTvShow;
     }
   }
