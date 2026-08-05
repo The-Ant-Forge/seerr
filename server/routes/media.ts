@@ -306,8 +306,11 @@ mediaRoutes.delete(
           if (!user.plexToken) continue;
           try {
             const plexTvApi = new PlexTvAPI(user.plexToken);
-            const watchlist = await plexTvApi.getWatchlist({ size: 100 });
-            const match = watchlist.items.find(
+            // Must paginate: a single page misses anything past the first ~100
+            // entries, and the media status set below makes the watchlist sync
+            // eligible to re-request whatever we failed to remove.
+            const watchlistItems = await plexTvApi.getAllWatchlistItems();
+            const match = watchlistItems.find(
               (item) => item.tmdbId === media.tmdbId
             );
             if (match) {
@@ -385,8 +388,9 @@ mediaRoutes.post(
         if (!user.plexToken) continue;
         try {
           const api = new PlexTvAPI(user.plexToken);
-          const watchlist = await api.getWatchlist({ size: 100 });
-          for (const item of watchlist.items) {
+          // Must paginate — see the note in the single-item delete above.
+          const watchlistItems = await api.getAllWatchlistItems();
+          for (const item of watchlistItems) {
             const entries = watchlistMap.get(item.tmdbId) ?? [];
             entries.push({ ratingKey: item.ratingKey, api });
             watchlistMap.set(item.tmdbId, entries);
