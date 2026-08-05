@@ -44,6 +44,17 @@ fi
 echo "==> Deploying to $DEST..."
 mkdir -p "$DEST"
 
+# A safe deploy overwrites but never deletes, so files that have been RENAMED
+# upstream leave their old copy behind. That matters when the runtime picks one
+# by extension: Next resolves next.config.js before next.config.ts, so a stale
+# .js from an older deploy silently wins over the .ts we just copied.
+for stale in next.config.js bin/prepare.js; do
+  if [ -e "$DEST/$stale" ]; then
+    echo "    removing stale $stale"
+    rm -f "$DEST/$stale"
+  fi
+done
+
 # Core build artifacts — use rsync-style mirror (robocopy flags get mangled by MSYS)
 for dir in dist .next public; do
   rm -rf "$DEST/$dir"
