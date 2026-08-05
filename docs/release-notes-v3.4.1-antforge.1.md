@@ -48,6 +48,43 @@ spliced into the current spec, so upstream's v3.4.1 additions are preserved. Pat
 **Lesson recorded:** `seerr-api.yml` is a merge hazard. Our custom paths exist only in our fork, so taking
 upstream's version of that file silently disables our features without failing the build or a single test.
 
+### A full audit of the spec found four more gaps
+Rather than trust that the eight restored paths were the only casualties, the spec was diffed against the
+routes Express **actually registers** — 226 registered against 222 documented:
+
+| Route | Was | Impact |
+|---|---|---|
+| `DELETE /settings/logs` | 405 | **Clear-logs button was dead** (`a80fcf58`) |
+| `GET /` | 404 | API root; no UI caller |
+| `POST /blacklist/collection/{id}` | 404 | legacy deprecation alias |
+| `DELETE /blacklist/collection/{id}` | 404 | legacy deprecation alias |
+
+`DELETE /settings/logs` is the notable one — `SettingsLogs/index.tsx:289` calls it, and only the `GET` on
+that path was documented, so the validator answered *"DELETE method not allowed"*. The `/blacklist`
+deprecation shim covered the root and `{tmdbId}` but not `collection/{id}`, so API clients still on the old
+path got a 404 where `/blocklist/collection/{id}` worked fine.
+
+All four are now documented, with the aliases marked `deprecated: true` to match the existing `/blacklist`
+entries. Spec and route tree now agree exactly: **226 / 226, zero gaps in either direction.**
+
+### `pnpm audit:spec` — so it cannot rot again
+New guard at `bin/audit-api-spec.mjs`:
+
+```bash
+pnpm build:server && pnpm audit:spec
+```
+
+It instruments `express.Router` before loading the compiled route tree, composes the real mount prefixes,
+and diffs both directions — undocumented routes *and* documented-but-unrouted operations — exiting
+non-zero on either. Confirmed it fails as intended by deleting a path and watching it name exactly that
+route.
+
+Deliberately a script rather than a Vitest test: the route tree pulls in TypeORM entities that need
+`emitDecoratorMetadata`, which esbuild cannot emit, so a unit test would have meant adding `unplugin-swc`
+and reworking the global Vitest config. The script runs against `dist/`, where `tsc` has already emitted
+the metadata. `CLAUDE.md` now lists it as a required step after any cherry-pick or merge touching
+`seerr-api.yml`.
+
 ### Login page was an infinite redirect
 Upstream renamed `next.config.js` → `next.config.ts` and replaced the `webpack()` SVGR rule with a
 **Turbopack-only** one. We build with `next build --webpack` (`999de4c1` — Turbopack SSR externalizes
