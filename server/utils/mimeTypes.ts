@@ -15,6 +15,10 @@ const mimeToExt: Record<string, string> = {
   'image/vnd.microsoft.icon': 'ico',
   'image/heif': 'heif',
   'image/heic': 'heic',
+  // Not an image, but needed so the avatar proxy can detect media servers that
+  // answer a missing user image with HTTP 200 + a JSON error body and fall back
+  // to Gravatar (see routes/avatarproxy.ts). 'json' is path-safe.
+  'application/json': 'json',
 };
 
 const extToMime: Record<string, string> = {};
