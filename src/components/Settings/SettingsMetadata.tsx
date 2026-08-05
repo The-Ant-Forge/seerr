@@ -5,6 +5,7 @@ import PageTitle from '@app/components/Common/PageTitle';
 import MetadataSelector, {
   MetadataProviderType,
 } from '@app/components/MetadataSelector';
+import useToasts from '@app/hooks/useToasts';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon, BeakerIcon } from '@heroicons/react/24/outline';
@@ -12,7 +13,6 @@ import axios from 'axios';
 import { Form, Formik } from 'formik';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import useSWR from 'swr';
 
 const messages = defineMessages('components.Settings', {
@@ -322,7 +322,7 @@ const SettingsMetadata = () => {
                 appearance: 'success',
                 autoDismiss: true,
               });
-            } catch (e) {
+            } catch {
               addToast(
                 intl.formatMessage(messages.failedToSaveMetadataSettings),
                 {
@@ -428,7 +428,7 @@ const SettingsMetadata = () => {
                                 }
                               );
                             }
-                          } catch (e) {
+                          } catch {
                             addToast(
                               intl.formatMessage(messages.connectionTestFailed),
                               {

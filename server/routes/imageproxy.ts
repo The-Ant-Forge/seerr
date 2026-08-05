@@ -30,8 +30,11 @@ function initTvdbImageProxy() {
   return _tvdbImageProxy;
 }
 
-router.get('/:type/*path', async (req, res) => {
-  const imagePath = '/' + req.params.path;
+router.get<{
+  type: string;
+  path: string[];
+}>('/:type/*path', async (req, res) => {
+  const imagePath = '/' + req.params.path.join('/');
 
   if (imagePath.startsWith('//') || imagePath.includes('://')) {
     logger.error('Invalid URL for image proxy', { imagePath });

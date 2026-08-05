@@ -30,8 +30,6 @@ const polyfillDisplayNames = async (locale: string) => {
   await import(`@formatjs/intl-displaynames/locale-data/${unsupportedLocale}`);
 };
 
-export const polyfillIntl = async (locale: string) => {
+export const polyfillIntl = async () => {
   await polyfillLocale();
-  await polyfillPluralRules(locale);
-  await polyfillDisplayNames(locale);
 };

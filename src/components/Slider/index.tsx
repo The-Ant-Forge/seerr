@@ -1,9 +1,8 @@
-import type { JSX } from 'react';
 import TitleCard from '@app/components/TitleCard';
 import globalMessages from '@app/i18n/globalMessages';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { debounce } from 'lodash';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import { useIntl } from 'react-intl';
 
 interface SliderProps {
@@ -33,6 +32,7 @@ const Slider = ({
   const [scrollPos, setScrollPos] = useState({ isStart: true, isEnd: false });
 
   const handleScroll = useCallback(() => {
+    const margin = 5;
     const scrollWidth = containerRef.current?.scrollWidth ?? 0;
     const clientWidth =
       containerRef.current?.getBoundingClientRect().width ?? 0;
@@ -44,10 +44,10 @@ const Slider = ({
       setScrollPos({ isStart: true, isEnd: true });
     } else if (
       scrollPosition >=
-      (containerRef.current?.scrollWidth ?? 0) - clientWidth
+      (containerRef.current?.scrollWidth ?? 0) - clientWidth - margin
     ) {
       setScrollPos({ isStart: false, isEnd: true });
-    } else if (scrollPosition > 0) {
+    } else if (scrollPosition > margin) {
       setScrollPos({ isStart: false, isEnd: false });
     } else {
       setScrollPos({ isStart: true, isEnd: false });

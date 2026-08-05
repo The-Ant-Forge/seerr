@@ -32,6 +32,7 @@ import {
   getMediaServerPlayLabel,
 } from '@app/hooks/useMediaServerName';
 import useSettings from '@app/hooks/useSettings';
+import useToasts from '@app/hooks/useToasts';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
@@ -64,6 +65,7 @@ import {
   MediaType,
 } from '@server/constants/media';
 import type { Crew } from '@server/models/common';
+import { MediaServerType } from '@server/constants/server';
 import type { TvDetails as TvDetailsType } from '@server/models/Tv';
 import axios from 'axios';
 import { countries } from 'country-flag-icons';
@@ -73,7 +75,6 @@ import { useRouter } from 'next/router';
 import type React from 'react';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import useSWR from 'swr';
 
 const messages = defineMessages('components.TvDetails', {

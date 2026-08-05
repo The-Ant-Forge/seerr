@@ -51,56 +51,62 @@ const router = Router();
 router.use(checkUser);
 
 router.get<unknown, StatusResponse>('/status', async (req, res) => {
+  const settings = getSettings();
   const currentVersion = getAppVersion();
   const commitTag = getCommitTag();
+  const checkUpdate =
+    req.query.checkUpdateAvailable !== undefined
+      ? req.query.checkUpdateAvailable
+      : settings.fullPublicSettings.versionCheck;
   let updateAvailable = false;
   let commitsBehind = 0;
 
-  try {
-    const githubApi = new GithubAPI();
+  if (checkUpdate) {
+    try {
+      const githubApi = new GithubAPI();
 
-    if (currentVersion.startsWith('develop-') && commitTag !== 'local') {
-      const commits = await githubApi.getSeerrCommits();
+      if (currentVersion.startsWith('develop-') && commitTag !== 'local') {
+        const commits = await githubApi.getSeerrCommits();
 
-      if (commits.length) {
-        const filteredCommits = commits.filter(
-          (commit) => !commit.commit.message.includes('[skip ci]')
-        );
-        if (filteredCommits[0].sha !== commitTag) {
-          updateAvailable = true;
+        if (commits.length) {
+          const filteredCommits = commits.filter(
+            (commit) => !commit.commit.message.includes('[skip ci]')
+          );
+          if (filteredCommits[0].sha !== commitTag) {
+            updateAvailable = true;
+          }
+
+          const commitIndex = filteredCommits.findIndex(
+            (commit) => commit.sha === commitTag
+          );
+
+          if (updateAvailable) {
+            commitsBehind = commitIndex;
+          }
         }
+      } else if (commitTag !== 'local') {
+        const releases = await githubApi.getSeerrReleases();
 
-        const commitIndex = filteredCommits.findIndex(
-          (commit) => commit.sha === commitTag
-        );
+        if (releases.length) {
+          const latestVersion = releases[0];
 
-        if (updateAvailable) {
-          commitsBehind = commitIndex;
+          if (!latestVersion.name.includes(currentVersion)) {
+            updateAvailable = true;
+          }
         }
       }
-    } else if (commitTag !== 'local') {
-      const releases = await githubApi.getSeerrReleases();
-
-      if (releases.length) {
-        const latestVersion = releases[0];
-
-        if (!latestVersion.name.includes(currentVersion)) {
-          updateAvailable = true;
-        }
-      }
+    } catch (e) {
+      logger.debug('Failed to check for updates from GitHub', {
+        label: 'API',
+        errorMessage: e.message,
+      });
     }
-  } catch (e) {
-    logger.debug('Failed to check for updates from GitHub', {
-      label: 'API',
-      errorMessage: e.message,
-    });
   }
 
   return res.status(200).json({
     version: getAppVersion(),
     commitTag: getCommitTag(),
-    updateAvailable,
-    commitsBehind,
+    ...(checkUpdate && { updateAvailable, commitsBehind }),
     restartRequired: restartFlag.isSet(),
   });
 });

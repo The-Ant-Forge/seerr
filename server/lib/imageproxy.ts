@@ -1,6 +1,6 @@
 import logger from '@server/logger';
 import rateLimit, { type RateLimitOptions } from '@server/utils/axiosRateLimit';
-import { requestInterceptorFunction } from '@server/utils/customProxyAgent';
+import { proxyRequestInterceptor } from '@server/utils/customProxyAgent';
 import { getExtension } from '@server/utils/mimeTypes';
 import axios, { type AxiosInstance } from 'axios';
 import { createHash } from 'crypto';
@@ -55,16 +55,12 @@ class ImageProxy {
       }
     } catch (e) {
       if (e.code === 'ENOENT') {
-        logger.error('Directory not found', {
-          label: 'Image Cache',
-          message: e.message,
-        });
-      } else {
-        logger.error('Failed to read directory', {
-          label: 'Image Cache',
-          message: e.message,
-        });
+        return;
       }
+      logger.error('Failed to read directory', {
+        label: 'Image Cache',
+        message: e.message,
+      });
     }
 
     logger.info(`Cleared ${deletedImages} stale image(s) from cache '${key}'`, {
@@ -151,7 +147,7 @@ class ImageProxy {
       baseURL: baseUrl,
       headers: options.headers,
     });
-    this.axios.interceptors.request.use(requestInterceptorFunction);
+    this.axios.interceptors.request.use(proxyRequestInterceptor);
 
     if (options.rateLimitOptions) {
       this.axios = rateLimit(this.axios, options.rateLimitOptions);
@@ -254,7 +250,7 @@ class ImageProxy {
           imageBuffer: buffer,
         };
       }
-    } catch (e) {
+    } catch {
       // No files. Treat as empty cache.
     }
 
@@ -274,6 +270,8 @@ class ImageProxy {
       const buffer = Buffer.from(response.data, 'binary');
 
       const contentType = String(response.headers['content-type'] ?? '');
+      // getExtension() resolves against a fixed allowlist (see utils/mimeTypes),
+      // so the result is already path-safe — no sanitising regex needed here.
       const extension = getExtension(contentType) || '';
 
       let maxAge = Number(
@@ -282,7 +280,10 @@ class ImageProxy {
 
       if (!maxAge) maxAge = 86400;
       const expireAt = Date.now() + maxAge * 1000;
-      const etag = String(response.headers.etag ?? '').replace(/"/g, '');
+      // The etag is interpolated into a cache filename, so strip anything that
+      // could escape the cache directory (upstream f4847911). String() keeps us
+      // safe when a server returns a non-string header value.
+      const etag = String(response.headers.etag ?? '').replace(/[^\w-]/g, '');
 
       await this.writeToCacheDir(
         directory,

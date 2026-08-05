@@ -1,5 +1,6 @@
 import Button from '@app/components/Common/Button';
 import Tooltip from '@app/components/Common/Tooltip';
+import useToasts from '@app/hooks/useToasts';
 import defineMessages from '@app/utils/defineMessages';
 import { InformationCircleIcon } from '@heroicons/react/24/solid';
 import { ApiErrorCode } from '@server/constants/error';
@@ -7,7 +8,6 @@ import { MediaServerType, ServerType } from '@server/constants/server';
 import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import validator from 'validator';
 import * as Yup from 'yup';
 
@@ -130,7 +130,7 @@ function JellyfinSetup({
             serverType: serverType,
           });
         } catch (e) {
-          let errorMessage;
+          let errorMessage = messages.loginerror;
           switch (e?.response?.data?.message) {
             case ApiErrorCode.InvalidUrl:
               errorMessage = messages.invalidurlerror;
@@ -143,9 +143,6 @@ function JellyfinSetup({
               break;
             case ApiErrorCode.NoAdminUser:
               errorMessage = messages.noadminerror;
-              break;
-            default:
-              errorMessage = messages.loginerror;
               break;
           }
 

@@ -2,7 +2,8 @@ import Button from '@app/components/Common/Button';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import SensitiveInput from '@app/components/Common/SensitiveInput';
 import NotificationTypeSelector from '@app/components/NotificationTypeSelector';
-import { useToasts } from '@app/context/ToastContext';
+import { availableLanguages } from '@app/context/LanguageContext';
+import useToasts from '@app/hooks/useToasts';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { isValidURL } from '@app/utils/urlValidationHelper';
@@ -79,6 +80,7 @@ const NotificationsNtfy = () => {
       is: true,
       then: (schema) =>
         schema
+          .nullable()
           .min(1)
           .max(5)
           .required(intl.formatMessage(messages.validationPriorityRequired)),
@@ -104,6 +106,7 @@ const NotificationsNtfy = () => {
         authMethodToken: data?.options.authMethodToken,
         token: data?.options.token,
         priority: data?.options.priority,
+        locale: data?.options.locale ?? 'en',
       }}
       validationSchema={NotificationsNtfySchema}
       onSubmit={async (values) => {
@@ -121,6 +124,7 @@ const NotificationsNtfy = () => {
               authMethodToken: values.authMethodToken,
               token: values.token,
               priority: Number(values.priority),
+              locale: values.locale,
             },
           });
 
@@ -128,7 +132,7 @@ const NotificationsNtfy = () => {
             appearance: 'success',
             autoDismiss: true,
           });
-        } catch (e) {
+        } catch {
           addToast(intl.formatMessage(messages.ntfysettingsfailed), {
             appearance: 'error',
             autoDismiss: true,
@@ -173,6 +177,7 @@ const NotificationsNtfy = () => {
                 authMethodToken: values.authMethodToken,
                 token: values.token,
                 priority: Number(values.priority),
+                locale: values.locale,
               },
             });
 
@@ -183,7 +188,7 @@ const NotificationsNtfy = () => {
               autoDismiss: true,
               appearance: 'success',
             });
-          } catch (e) {
+          } catch {
             if (toastId) {
               removeToast(toastId);
             }
@@ -341,6 +346,30 @@ const NotificationsNtfy = () => {
                     <option value={3}>Default</option>
                     <option value={4}>High</option>
                     <option value={5}>Urgent</option>
+                  </Field>
+                </div>
+              </div>
+            </div>
+            <div className="form-row">
+              <label htmlFor="locale" className="text-label">
+                {intl.formatMessage(globalMessages.notificationLocale)}
+              </label>
+              <div className="form-input-area">
+                <div className="form-input-field">
+                  <Field as="select" id="locale" name="locale">
+                    {(
+                      Object.keys(
+                        availableLanguages
+                      ) as (keyof typeof availableLanguages)[]
+                    ).map((key) => (
+                      <option
+                        key={key}
+                        value={availableLanguages[key].code}
+                        lang={availableLanguages[key].code}
+                      >
+                        {availableLanguages[key].display}
+                      </option>
+                    ))}
                   </Field>
                 </div>
               </div>
