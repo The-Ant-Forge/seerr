@@ -277,7 +277,7 @@ app
       }
     );
 
-    const port = Number(process.env.PORT) || 5055;
+    const port = Number(process.env.PORT) || 3819;
     const host = process.env.HOST;
     let httpServer;
     if (host) {

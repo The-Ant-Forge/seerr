@@ -49,18 +49,18 @@ Media request management application integrating with Jellyfin, Plex, and Emby. 
 pnpm install
 
 # Development (hot-reload, nodemon watches server/)
-pnpm dev                   # http://localhost:5055
+pnpm dev                   # http://localhost:3819
 
 # Production build
 pnpm build                 # builds Next.js frontend + TypeScript server
-pnpm start                 # NODE_ENV=production, runs migrations, serves on :5055
+pnpm start                 # NODE_ENV=production, runs migrations, serves on :3819
 
 # Individual build steps
 pnpm build:next            # Next.js frontend only
 pnpm build:server          # TypeScript server only
 ```
 
-Port is configurable via `$PORT` env var (default 5055).
+Port is configurable via `$PORT` env var (default 3819).
 
 ## Deploy (Local)
 **Destination:** `D:\Apps\Seerr`
@@ -114,7 +114,7 @@ pnpm migration:run         # apply pending migrations
 ## Testing
 - **Unit tests**: Vitest (`pnpm test`)
 - **E2E tests**: Playwright (`pnpm test:e2e`)
-- **Base URL**: http://localhost:5055
+- **Base URL**: http://localhost:3819
 ```bash
 pnpm test                  # run Vitest unit tests
 pnpm test:watch            # run Vitest in watch mode

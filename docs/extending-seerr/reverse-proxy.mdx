@@ -47,7 +47,7 @@ server {
     proxy_set_header X-Forwarded-Ssl on;
 
     location / {
-        proxy_pass http://127.0.0.1:5055;
+        proxy_pass http://127.0.0.1:3819;
     }
 }
 ```
@@ -76,7 +76,7 @@ location ^~ /seerr {
 
     # Remove /seerr path to pass to the app
     rewrite ^/seerr/?(.*)$ /$1 break;
-    proxy_pass http://127.0.0.1:5055; # NO TRAILING SLASH
+    proxy_pass http://127.0.0.1:3819; # NO TRAILING SLASH
 
     # Redirect location headers
     proxy_redirect ^ /$app;
@@ -132,7 +132,7 @@ server {
         include /config/nginx/proxy.conf;
         resolver 127.0.0.11 valid=30s;
         set $upstream_app seerr;
-        set $upstream_port 5055;
+        set $upstream_port 3819;
         set $upstream_proto http;
         proxy_pass $upstream_proto://$upstream_app:$upstream_port;
     }
@@ -151,7 +151,7 @@ Add a new proxy host with the following settings:
 - **Domain Names:** Your desired external Seerr hostname; e.g., `seerr.example.com`
 - **Scheme:** `http`
 - **Forward Hostname / IP:** Internal Seerr hostname or IP
-- **Forward Port:** `5055`
+- **Forward Port:** `3819`
 - **Cache Assets:** yes
 - **Block Common Exploits:** yes
 
@@ -173,7 +173,7 @@ Create a Caddyfile with the following content:
 
 ```caddyfile
 seerr.example.com {
-    reverse_proxy http://127.0.0.1:5055
+    reverse_proxy http://127.0.0.1:3819
 }
 ```
 
@@ -203,7 +203,7 @@ labels:
   - 'traefik.http.routers.seerr-rtr.tls=true'
   ## HTTP Services
   - 'traefik.http.routers.seerr-rtr.service=seerr-svc'
-  - 'traefik.http.services.seerr-svc.loadbalancer.server.port=5055'
+  - 'traefik.http.services.seerr-svc.loadbalancer.server.port=3819'
 ```
 
 For more information, please refer to the [Traefik documentation](https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/).
@@ -218,8 +218,8 @@ Add the following Location block to your existing Server configuration.
 ```apache
 # Seerr
 		ProxyPreserveHost On
-		ProxyPass / http://localhost:5055 retry=0 connectiontimeout=5 timeout=30 keepalive=on
-		ProxyPassReverse http://localhost:5055 /
+		ProxyPass / http://localhost:3819 retry=0 connectiontimeout=5 timeout=30 keepalive=on
+		ProxyPassReverse http://localhost:3819 /
 		RequestHeader set Connection ""
 ```
 
@@ -241,8 +241,8 @@ Add the following Location block to your existing Server configuration.
 # You can replace it with any that you like
 	<Location /seerr>
 		ProxyPreserveHost On
-		ProxyPass http://localhost:5055 retry=0 connectiontimeout=5 timeout=30 keepalive=on
-		ProxyPassReverse http://localhost:5055
+		ProxyPass http://localhost:3819 retry=0 connectiontimeout=5 timeout=30 keepalive=on
+		ProxyPassReverse http://localhost:3819
 		RequestHeader set Connection ""
 
 		# Header update, to support subfolder
@@ -297,5 +297,5 @@ This is a third-party documentation maintained by the community. We can't provid
       timeout connect 30000
       timeout server 30000
       retries 3
-      server seerr 127.0.0.1:5055 check inter 1000
+      server seerr 127.0.0.1:3819 check inter 1000
     ```

@@ -53,7 +53,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: 5055
+              containerPort: 3819
               protocol: TCP
           livenessProbe:
             httpGet:

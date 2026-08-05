@@ -43,7 +43,7 @@ pnpm start
 ```
 
 :::info
-You can now access Seerr by visiting `http://localhost:5055` in your web browser.
+You can now access Seerr by visiting `http://localhost:3819` in your web browser.
 :::
 
 #### Extending the installation
@@ -52,9 +52,9 @@ You can now access Seerr by visiting `http://localhost:5055` in your web browser
 To run seerr as a systemd service:
 1. create the environment file at `/etc/seerr/seerr.conf`:
 ```bash
-## Seerr's default port is 5055, if you want to use both, change this.
+## Seerr's default port is 3819, if you want to use both, change this.
 ## specify on which port to listen
-PORT=5055
+PORT=3819
 
 ## specify on which interface to listen, by default seerr listens on all interfaces
 #HOST=127.0.0.1
@@ -124,7 +124,7 @@ Copy the path to node, it should be something like `/usr/local/bin/node`.
     <key>NODE_ENV</key>
     <string>production</string>
     <key>PORT</key>
-    <string>5055</string>
+    <string>3819</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
@@ -222,7 +222,7 @@ You can add the environment variables to a `.env` file in the Seerr directory.
 :::
 
 :::info
-You can now access Seerr by visiting `http://localhost:5055` in your web browser.
+You can now access Seerr by visiting `http://localhost:3819` in your web browser.
 :::
 
 #### Extending the installation
@@ -232,7 +232,7 @@ To run seerr as a bat script:
 1. Create a file named `start-seerr.bat` in the seerr directory:
 ```batch
 @echo off
-set PORT=5055
+set PORT=3819
 set NODE_ENV=production
 node dist/index.js
 ```

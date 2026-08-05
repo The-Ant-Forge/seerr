@@ -250,7 +250,7 @@ pnpm start
 DB_TYPE="postgres" DB_USER=postgres DB_PASS=postgres pnpm start
 ```
 
-(You can shutdown the server once the message "Server ready on 5055" appears)
+(You can shutdown the server once the message "Server ready on 3819" appears)
 
 4. Let TypeORM generate the migrations:
 
