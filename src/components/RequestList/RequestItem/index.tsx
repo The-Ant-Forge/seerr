@@ -44,7 +44,7 @@ const messages = defineMessages('components.RequestList.RequestItem', {
   modifieduserdate: '{date} by {user}',
   mediaerror: '{mediaType} Not Found',
   editrequest: 'Edit Request',
-  deleterequest: 'Delete Request',
+  deleterequest: 'Delete from Seerr',
   cancelRequest: 'Cancel Request',
   tmdbid: 'TMDB ID',
   tvdbid: 'TheTVDB ID',

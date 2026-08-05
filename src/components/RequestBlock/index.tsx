@@ -37,7 +37,7 @@ const messages = defineMessages('components.RequestBlock', {
   approve: 'Approve Request',
   decline: 'Decline Request',
   edit: 'Edit Request',
-  delete: 'Delete Request',
+  delete: 'Delete from Seerr',
 });
 
 interface RequestBlockProps {

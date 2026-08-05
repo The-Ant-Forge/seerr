@@ -42,7 +42,7 @@ const messages = defineMessages('components.RequestCard', {
   declinerequest: 'Decline Request',
   editrequest: 'Edit Request',
   cancelrequest: 'Cancel Request',
-  deleterequest: 'Delete Request',
+  deleterequest: 'Delete from Seerr',
   unknowntitle: 'Unknown Title',
 });
 
