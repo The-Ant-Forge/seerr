@@ -16,19 +16,28 @@ cherry-pick-only workflow**. That is the actual disease: every upstream release 
 because the three-way merge always reaches back to March. A merge advances the base permanently and makes
 v3.5.0 a routine operation.
 
-Measured conflict surface — this is why merge is tractable:
+### 1.1 Conflict surface — estimate vs actual
 
-| Metric | Count |
-|---|---|
-| Files we changed in `server/`+`src/` since v3.3.0 | 264 |
-| Files upstream changed since v3.3.0 | 78 |
-| **Overlap — needs human judgement** | **53** |
-| Ours-only (auto-merge) | 211 |
-| Upstream-only (auto-merge) | 25 |
+The pre-merge estimate was **wrong**, and the reason matters for planning the next resync.
 
-Merge = 53 resolutions, once. Rebase = 112 commit replays, resolving the same hot files
-(`availabilitySync.ts`, `baseScanner.ts`, `auth.ts`) repeatedly, plus a force-push of rewritten history
-over `origin/main`.
+| Metric | Predicted | Actual |
+|---|---|---|
+| Conflicted files | 53 | **119** |
+| Conflict hunks | — | **644** (443 of them `pnpm-lock.yaml`) |
+
+**Why the miss:** the estimate diffed both sides against **`v3.3.0`**, but a three-way merge uses the real
+merge base, **`ff4ab21a` (2026-03-06)**. Upstream's `ff4ab21a..v3.4.1` diff is far larger than
+`v3.3.0..v3.4.1` because it also contains everything in v3.3.0 — which we had already absorbed as 52
+*adapted* cherry-picks. Those adapted picks then conflict against their own upstream originals. The
+merge-base rot manifests *inside* the merge, which is precisely what the merge exists to cure.
+
+**Lesson for next time:** always compute the surface against `git merge-base`, never against the last
+release tag.
+
+Even so, merge beat rebase: 119 resolutions once, versus 112 commit replays that revisit the same hot
+files (`availabilitySync.ts`, `baseScanner.ts`, `auth.ts`) repeatedly plus a force-push of rewritten
+history over `origin/main`. And because `rerere.enabled` was on, all 119 resolutions are now recorded and
+will replay automatically if this merge ever needs redoing.
 
 ---
 
@@ -322,6 +331,64 @@ a history that is already a cherry-pick patchwork.
 **Curated replay of ~20 feature commits onto a fresh `v3.4.1` branch.** Cleanest end state, drops
 accumulated cruft, but highest risk of silently losing one of the 32 `fix` commits — several of which
 (session store, AsyncLock, settings corruption) were found the hard way in production.
+
+---
+
+## 9a. Outcome (executed 2026-08-05)
+
+Merge commit `b7f153d5`, parents `b9b67fde` (ours) + `69f73a6f` (v3.4.1).
+335 files changed, 33999 insertions, 14092 deletions.
+
+**Verification — all green:**
+
+- `pnpm build:server` ✅ · `pnpm build:next` ✅ · `pnpm test` ✅ 261 tests / 20 files
+- `imageproxy.ts:286` = `String(...).replace(/[^\w-]/g, '')`; allowlist intact at 275; no `mime` import
+- divergences confirmed: `better-sqlite3 ^12.11.1`, no `sqlite3`/`mime`/`react-hot-toast`,
+  TypeScript `6.0.3`, node `>=24.0.0`, `vitest run`, `next build --webpack`
+
+**Migration dry-run against a copy of the live DB** (via the compiled `dist/` datasource with
+`CONFIG_DIRECTORY` pointed at the copy — the same path `pnpm start` takes):
+
+```
+applied 2 migration(s):
+  + RecoveryLinkExpirationDateTime1771337037917
+  + UpgradeConnectTypeORM1777045861167
+PRAGMA integrity_check: ok
+foreign_key_check violations: 0
+user columns (24)  -> unchanged, nothing dropped
+session columns: expiredAt, id, json, destroyedAt  -> destroyedAt added as expected
+rows: user 13, media 8074, media_request 11, session 30, actor_subscription 1
+```
+
+Note: `better-sqlite3`'s native binding needed `pnpm rebuild better-sqlite3` first — the global
+`ignore-scripts` hardening leaves it unbuilt even though it is listed in `onlyBuiltDependencies`.
+
+**Resolution decisions that differed from the plan:**
+
+| File / area | Plan | Actual | Why |
+|---|---|---|---|
+| notification agents | ours | **theirs** | our `f7bc7d70` helper hardcoded English; upstream has server-side i18n (`#2731`, `#3190`) that we lacked. `notificationStatusHelper` retired as orphaned. |
+| `availabilitySync.ts` | ours | **mixed** | ours for the batched `processBatch` orchestration, theirs for `#3224` (4k/std cache key, width-based version detection) |
+| `baseScanner.ts` | ours | **theirs** | upstream's `countsTowardsRollup` (`#3148`) also distinguishes "not seen by this scan"; our side was a duplicate `const` declaration |
+| `radarr.ts`/`sonarr.ts` remove* | ours | **hybrid** | upstream's `tmdbId` lookup + not-in-library guard (`#3209`) *plus* our `deleteFiles` toggle; callers already passed `tmdbId` |
+| `server/routes/imageproxy.ts` | ours | **theirs** | Express 5 gives `*path` as an array; our `'/' + req.params.path` would stringify with commas. Real bug in ours. |
+| `server/entity/User.ts` | ours | **hybrid** | our `randomBytes` (no `nanoid`) + upstream's missing `await this.setPassword(...)` |
+| toasts | — | **ours + shim** | kept our inline `ToastContext`; added `src/hooks/useToasts.tsx` default-export shim so upstream call sites merge cleanly without `react-hot-toast` |
+
+**Technique that carried the bulk of the work:** conflicts where *both* sides were purely `import`
+statements were resolved as a **union**, then `prettier` + `prettier-plugin-organize-imports` deduped and
+dropped whatever was unused. That cleared 77 hunks across 50 files automatically and is self-correcting —
+`tsc` catches anything the union got wrong. Residual artifacts it could not fix (duplicate `JSX`/`useToasts`
+imports, orphan imports of packages we had removed) were swept with one-off scripts and then verified by
+the build.
+
+**Still outstanding:**
+
+1. Port upstream's 8 `node:test` files to Vitest — reclaims availability-sync coverage (§5.1)
+2. Manual smoke test per §8 before deploying
+3. Consider disabling the version check now that `#3137` has landed (§6)
+4. `#2977` Plex user-details sync was skipped in `routes/user/index.ts` to preserve our N+1 fix; the
+   `refreshedUsers` count was reimplemented on top of our Maps-based path
 
 ---
 
