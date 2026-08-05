@@ -10,6 +10,28 @@
 
 - [ ] **Tailwind CSS 3→4** — Complete config rewrite (`tailwind.config.js` → CSS-based config), class name changes, PostCSS plugin changes. Every component potentially affected. Dedicated session.
 
+## Tooling
+
+- [ ] **`ts-node` scripts fail to resolve `@types/node`** — `pnpm i18n:extract` and
+  `pnpm migration:run` both abort with TS2591 (`Cannot find name 'process'` /
+  `'require'`) and TS7006, despite `@types/node` being installed and
+  `pnpm build:server` compiling the same files cleanly via `tsc`.
+
+  Consequences: locale files cannot be regenerated (`src/i18n/locale/en.json` has to
+  be hand-edited when a `defineMessages` default changes), and migrations can only be
+  run through the compiled `dist/` datasource rather than the documented script. Both
+  are worked around today, neither is fixed.
+
+  Likely the `types`/`typeRoots` resolution in `server/tsconfig.json` versus what
+  ts-node passes, or ts-node 10.9's handling of pnpm's symlinked store. Worth trying
+  `tsx` as a drop-in replacement before debugging ts-node's resolver — upstream still
+  uses ts-node, so switching is a divergence, but the scripts are ours to run.
+
+  For migrations, the working alternative is a small runner against
+  `dist/datasource.js` with `CONFIG_DIRECTORY` pointed at a copy of the database —
+  that is the exact path `pnpm start` takes, so it is arguably a better dry-run than
+  the ts-node script ever was.
+
 ## Database
 
 - [ ] **Fresh installs fail: old migrations rely on SQLite's double-quoted-string
