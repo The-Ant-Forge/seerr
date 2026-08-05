@@ -8,6 +8,7 @@ import Table from '@app/components/Common/Table';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
 
+import useToasts from '@app/hooks/useToasts';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { formatBytes } from '@app/utils/numberHelpers';
@@ -25,7 +26,6 @@ import cronstrue from 'cronstrue/i18n';
 import { Fragment, useReducer, useState } from 'react';
 import type { MessageDescriptor } from 'react-intl';
 import { FormattedRelativeTime, useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import useSWR from 'swr';
 
 const messages: { [messageName: string]: MessageDescriptor } = defineMessages(
@@ -308,7 +308,7 @@ const SettingsJobs = () => {
 
       dispatch({ type: 'close' });
       revalidate();
-    } catch (e) {
+    } catch {
       addToast(intl.formatMessage(messages.jobScheduleEditFailed), {
         appearance: 'error',
         autoDismiss: true,

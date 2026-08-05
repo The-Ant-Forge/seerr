@@ -12,6 +12,7 @@ import SettingsServices from '@app/components/Settings/SettingsServices';
 import SetupSteps from '@app/components/Setup/SetupSteps';
 import useLocale from '@app/hooks/useLocale';
 import useSettings from '@app/hooks/useSettings';
+import useToasts from '@app/hooks/useToasts';
 import defineMessages from '@app/utils/defineMessages';
 import { MediaServerType } from '@server/constants/server';
 import type { Library } from '@server/lib/settings';
@@ -20,7 +21,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import useSWR, { mutate } from 'swr';
 import SetupLogin from './SetupLogin';
 
@@ -102,7 +102,7 @@ const Setup = () => {
       );
 
       setMediaServerSettingsComplete(hasEnabledLibraries);
-    } catch (e) {
+    } catch {
       toasts.addToast(intl.formatMessage(messages.librarieserror), {
         autoDismiss: true,
         appearance: 'error',

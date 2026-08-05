@@ -2,6 +2,7 @@ import type { DocumentContext, DocumentInitialProps } from 'next/document';
 import Document, { Head, Html, Main, NextScript } from 'next/document';
 import type { JSX } from 'react';
 
+
 class MyDocument extends Document {
   static async getInitialProps(
     ctx: DocumentContext

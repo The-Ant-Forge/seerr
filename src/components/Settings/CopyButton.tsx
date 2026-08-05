@@ -1,8 +1,8 @@
 import type { TooltipConfig } from '@app/components/Common/Tooltip';
 import Tooltip from '@app/components/Common/Tooltip';
+import useToasts from '@app/hooks/useToasts';
 import { ClipboardDocumentIcon } from '@heroicons/react/24/solid';
 import React, { useCallback, useRef, useState } from 'react';
-import { useToasts } from '@app/context/ToastContext';
 
 type CopyButtonProps = {
   textToCopy: string;

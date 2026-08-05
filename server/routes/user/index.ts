@@ -317,7 +317,7 @@ router.post<
     );
 
     return res.status(204).send();
-  } catch (e) {
+  } catch {
     logger.error('Failed to register user push subscription', {
       label: 'API',
     });
@@ -338,7 +338,7 @@ router.get<{ id: string }>(
       });
 
       return res.status(200).json(userPushSubs);
-    } catch (e) {
+    } catch {
       next({ status: 404, message: 'User subscriptions not found.' });
     }
   }
@@ -362,7 +362,7 @@ router.get<{ id: string; endpoint: string }>(
       });
 
       return res.status(200).json(userPushSub);
-    } catch (e) {
+    } catch {
       next({ status: 404, message: 'User subscription not found.' });
     }
   }
@@ -416,10 +416,34 @@ router.get<{ id: string }>('/:id', async (req, res, next) => {
     const isAdmin = req.user?.hasPermission(Permission.MANAGE_USERS);
 
     return res.status(200).json(user.filter(isOwnProfile || isAdmin));
-  } catch (e) {
+  } catch {
     next({ status: 404, message: 'User not found.' });
   }
 });
+
+router.get<{ jellyfinUserId: string }>(
+  '/jellyfin/:jellyfinUserId',
+  async (req, res, next) => {
+    try {
+      const userRepository = getRepository(User);
+
+      const jellyfinUserId = normalizeJellyfinGuid(req.params.jellyfinUserId);
+      if (!jellyfinUserId) {
+        return next({ status: 400, message: 'Invalid Jellyfin User ID.' });
+      }
+
+      const user = await userRepository.findOneOrFail({
+        where: { jellyfinUserId },
+      });
+
+      return res
+        .status(200)
+        .json(user.filter(req.user?.hasPermission(Permission.MANAGE_USERS)));
+    } catch {
+      next({ status: 404, message: 'User not found.' });
+    }
+  }
+);
 
 router.use('/:id/settings', userSettingsRoutes);
 
@@ -561,7 +585,7 @@ router.put<{ id: string }>(
       await userRepository.save(user);
 
       return res.status(200).json(user.filter());
-    } catch (e) {
+    } catch {
       next({ status: 404, message: 'User not found.' });
     }
   }
@@ -649,6 +673,7 @@ router.post(
 
       const plexUsersResponse = await mainPlexTv.getUsers();
       const createdUsers: User[] = [];
+      let refreshedUsers = 0;
 
       // Pre-fetch all existing users that match any Plex ID or email (1 query instead of N)
       const plexAccounts = plexUsersResponse.MediaContainer.User.filter(
@@ -690,6 +715,7 @@ router.post(
             user.plexId = parseInt(account.id);
           }
           await userRepository.save(user);
+          refreshedUsers += 1;
         } else if (!body || body.plexIds.includes(account.id)) {
           if (await mainPlexTv.checkUserAccess(parseInt(account.id))) {
             const newUser = new User({
@@ -707,7 +733,10 @@ router.post(
         }
       }
 
-      return res.status(201).json(User.filterMany(createdUsers));
+      return res.status(201).json({
+        createdUsers: User.filterMany(createdUsers),
+        refreshedUsers,
+      });
     } catch (e) {
       next({ status: 500, message: e.message });
     }

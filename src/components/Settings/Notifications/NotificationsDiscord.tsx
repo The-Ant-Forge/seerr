@@ -1,7 +1,9 @@
 import Button from '@app/components/Common/Button';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import NotificationTypeSelector from '@app/components/NotificationTypeSelector';
+import { availableLanguages } from '@app/context/LanguageContext';
 import useSettings from '@app/hooks/useSettings';
+import useToasts from '@app/hooks/useToasts';
 import globalMessages from '@app/i18n/globalMessages';
 import defineMessages from '@app/utils/defineMessages';
 import { ArrowDownOnSquareIcon, BeakerIcon } from '@heroicons/react/24/outline';
@@ -9,7 +11,6 @@ import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useToasts } from '@app/context/ToastContext';
 import useSWR from 'swr';
 import * as Yup from 'yup';
 
@@ -27,6 +28,7 @@ const messages = defineMessages('components.Settings.Notifications', {
   webhookThreadId: 'Thread ID',
   webhookThreadIdTip:
     'The ID of the thread channel to post notifications in. Leave empty to post in the webhook channel',
+  useUserLocale: 'Use Notification Recipient Locale',
   discordsettingssaved: 'Discord notification settings saved successfully!',
   discordsettingsfailed: 'Discord notification settings failed to save.',
   toastDiscordTestSending: 'Sending Discord test notification…',
@@ -95,6 +97,8 @@ const NotificationsDiscord = () => {
         webhookRoleId: data?.options.webhookRoleId,
         webhookThreadId: data?.options.webhookThreadId,
         enableMentions: data?.options.enableMentions,
+        locale: data?.options.locale || 'en',
+        useUserLocale: data?.options.useUserLocale ?? false,
       }}
       validationSchema={NotificationsDiscordSchema}
       onSubmit={async (values) => {
@@ -110,6 +114,8 @@ const NotificationsDiscord = () => {
               webhookRoleId: values.webhookRoleId,
               webhookThreadId: values.webhookThreadId,
               enableMentions: values.enableMentions,
+              locale: values.locale,
+              useUserLocale: values.useUserLocale,
             },
           });
 
@@ -117,7 +123,7 @@ const NotificationsDiscord = () => {
             appearance: 'success',
             autoDismiss: true,
           });
-        } catch (e) {
+        } catch {
           addToast(intl.formatMessage(messages.discordsettingsfailed), {
             appearance: 'error',
             autoDismiss: true,
@@ -161,6 +167,8 @@ const NotificationsDiscord = () => {
                 webhookRoleId: values.webhookRoleId,
                 webhookThreadId: values.webhookThreadId,
                 enableMentions: values.enableMentions,
+                locale: values.locale,
+                useUserLocale: values.useUserLocale,
               },
             });
 
@@ -171,7 +179,7 @@ const NotificationsDiscord = () => {
               autoDismiss: true,
               appearance: 'success',
             });
-          } catch (e) {
+          } catch {
             if (toastId) {
               removeToast(toastId);
             }
@@ -332,6 +340,44 @@ const NotificationsDiscord = () => {
                 />
               </div>
             </div>
+            <div className="form-row">
+              <label htmlFor="useUserLocale" className="checkbox-label">
+                {intl.formatMessage(messages.useUserLocale)}
+              </label>
+              <div className="form-input-area">
+                <Field
+                  type="checkbox"
+                  id="useUserLocale"
+                  name="useUserLocale"
+                />
+              </div>
+            </div>
+            {!values.useUserLocale && (
+              <div className="form-row">
+                <label htmlFor="locale" className="text-label">
+                  {intl.formatMessage(globalMessages.notificationLocale)}
+                </label>
+                <div className="form-input-area">
+                  <div className="form-input-field">
+                    <Field as="select" id="locale" name="locale">
+                      {(
+                        Object.keys(
+                          availableLanguages
+                        ) as (keyof typeof availableLanguages)[]
+                      ).map((key) => (
+                        <option
+                          key={key}
+                          value={availableLanguages[key].code}
+                          lang={availableLanguages[key].code}
+                        >
+                          {availableLanguages[key].display}
+                        </option>
+                      ))}
+                    </Field>
+                  </div>
+                </div>
+              </div>
+            )}
             <NotificationTypeSelector
               currentTypes={values.enabled ? values.types : 0}
               onUpdate={(newTypes) => {
