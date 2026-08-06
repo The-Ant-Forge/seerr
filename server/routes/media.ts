@@ -321,16 +321,31 @@ mediaRoutes.delete(
               );
             }
           } catch (e) {
-            logger.debug(
-              `Could not check/remove Plex watchlist for user ${user.displayName}: ${(e as Error).message}`,
-              { label: 'Media' }
+            // Logged at error, not warn or debug: the default LOG_LEVEL is 'error',
+            // so anything less severe is discarded — and this is the one failure
+            // that makes a request come back on its own. Media status is about to
+            // become DELETED, which the watchlist sync treats as eligible to
+            // re-request, so a watchlist entry we failed to clear means the item
+            // gets requested again and the arr re-downloads it.
+            logger.error(
+              'Failed to remove item from Plex watchlist; the watchlist sync may re-request it',
+              {
+                label: 'Media',
+                mediaId: media.id,
+                tmdbId: media.tmdbId,
+                user: user.displayName,
+                errorMessage: (e as Error).message,
+              }
             );
           }
         }
       } catch (e) {
-        // Non-critical — don't fail the delete if watchlist cleanup fails
-        logger.debug('Could not clean up Plex watchlists', {
+        // Deliberately does not fail the delete — the arr removal has already
+        // happened by this point and re-running it is not idempotent from the
+        // caller's perspective. But it must be visible: see the note above.
+        logger.error('Could not clean up Plex watchlists', {
           label: 'Media',
+          mediaId: media.id,
           errorMessage: (e as Error).message,
         });
       }
@@ -395,8 +410,19 @@ mediaRoutes.post(
             entries.push({ ratingKey: item.ratingKey, api });
             watchlistMap.set(item.tmdbId, entries);
           }
-        } catch {
-          // Non-critical
+        } catch (e) {
+          // Silently swallowing this left the whole bulk removal unable to clear
+          // any watchlist entry for this user, with no record of why. See the note
+          // in the single-item delete: an uncleared entry means the sync
+          // re-requests the item.
+          logger.error(
+            'Could not read Plex watchlist during bulk remove; entries for this user will not be cleared',
+            {
+              label: 'Media',
+              user: user.displayName,
+              errorMessage: (e as Error).message,
+            }
+          );
         }
       }
 
@@ -455,11 +481,28 @@ mediaRoutes.post(
             }
           }
 
-          // Remove from Plex watchlists so sync doesn't re-create it
+          // Remove from Plex watchlists so sync doesn't re-create it.
+          //
+          // Deliberately fails closed: a throw here reaches the outer catch, which
+          // counts this item as failed and skips the mediaRepository.remove() below.
+          // That is the safer outcome — unlike the single-item delete, bulk remove
+          // deletes the media row outright, so an uncleared watchlist entry with no
+          // media row left is guaranteed to be re-requested by the next sync.
+          // Rethrown with context because "failed to process media 123" on its own
+          // gives no hint that Plex was the problem.
           const watchlistEntries = watchlistMap.get(media.tmdbId);
           if (watchlistEntries) {
             for (const entry of watchlistEntries) {
-              await entry.api.removeFromWatchlist(entry.ratingKey);
+              try {
+                await entry.api.removeFromWatchlist(entry.ratingKey);
+              } catch (e) {
+                throw new Error(
+                  `could not remove from Plex watchlist (ratingKey ${entry.ratingKey}), ` +
+                    `so the media record was left in place to avoid it being re-requested: ` +
+                    `${(e as Error).message}`,
+                  { cause: e }
+                );
+              }
             }
           }
 
