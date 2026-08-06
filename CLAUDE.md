@@ -62,6 +62,47 @@ pnpm build:server          # TypeScript server only
 
 Port is configurable via `$PORT` env var (default 3819).
 
+## Dependencies
+
+**Always use `pnpm`, never `npm`.** `npm` on this machine is shadowed by a shim that blocks
+state-changing commands, and it also silently fails some read-only queries — `npm view <pkg> time`
+returns nothing, which reads like "no data" rather than "blocked".
+
+```bash
+pnpm outdated                      # what newer versions exist
+pnpm view <pkg> version            # current latest
+pnpm view <pkg> time --json        # publish dates for every version
+```
+
+Note `pnpm view <pkg> time.<version>` does **not** work — the dotted form returns empty. Fetch the
+whole `time` object with `--json` and pick the version out of it.
+
+### Why `pnpm update` appears to do nothing
+
+Most dependencies here are **pinned exactly** (`"axios": "1.18.0"`), not ranged (`"next": "^16.3.0"`).
+`pnpm update` respects the declared range, so it will only move the `^` ones. That is correct
+behaviour, not the release-age cooldown, and it is easy to misdiagnose:
+
+```bash
+pnpm update <pkg>            # honours the pin -> no change for exact-pinned packages
+pnpm update --latest <pkg>   # rewrites the pin to the new version
+```
+
+So a package appearing in `pnpm outdated` but not moving after `pnpm update` almost always means it
+is pinned, not blocked.
+
+### Release-age cooldown
+
+A 7-day cooldown is configured globally (`minimumReleaseAge: 10080` minutes in
+`%LOCALAPPDATA%\pnpm\config\config.yaml`). Brand-new versions are withheld until the community has had
+time to spot malware. This is load-bearing — do not disable it to get a fresh release. If something is
+genuinely urgent, say so and justify it rather than silently overriding.
+
+`onlyBuiltDependencies` in `package.json` lists the packages allowed to run install scripts
+(`better-sqlite3`, `bcrypt`, `sharp`, `@swc/core`). Native modules sometimes need an explicit
+`pnpm rebuild <pkg>` — the global `ignore-scripts` hardening can leave them unbuilt even when listed,
+which surfaces as "Could not locate the bindings file" at runtime.
+
 ## Deploy (Local)
 **Destination:** `D:\Apps\Seerr`
 
