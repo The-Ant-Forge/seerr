@@ -1,6 +1,4 @@
-import { shouldPolyfill as shouldPolyfillDisplayNames } from '@formatjs/intl-displaynames/should-polyfill.js';
 import { shouldPolyfill as shouldPolyfillLocale } from '@formatjs/intl-locale/should-polyfill.js';
-import { shouldPolyfill as shouldPolyfillPluralrules } from '@formatjs/intl-pluralrules/should-polyfill.js';
 
 const polyfillLocale = async () => {
   if (shouldPolyfillLocale()) {
@@ -8,28 +6,12 @@ const polyfillLocale = async () => {
   }
 };
 
-const polyfillPluralRules = async (locale: string) => {
-  const unsupportedLocale = shouldPolyfillPluralrules(locale);
-  // This locale is supported
-  if (!unsupportedLocale) {
-    return;
-  }
-  // Load the polyfill 1st BEFORE loading data
-  await import('@formatjs/intl-pluralrules/polyfill-force.js');
-  await import(`@formatjs/intl-pluralrules/locale-data/${unsupportedLocale}`);
-};
-
-const polyfillDisplayNames = async (locale: string) => {
-  const unsupportedLocale = shouldPolyfillDisplayNames(locale);
-  // This locale is supported
-  if (!unsupportedLocale) {
-    return;
-  }
-  // Load the polyfill 1st BEFORE loading data
-  await import('@formatjs/intl-displaynames/polyfill-force.js');
-  await import(`@formatjs/intl-displaynames/locale-data/${unsupportedLocale}`);
-};
-
+/**
+ * Only `Intl.Locale` is polyfilled. `Intl.PluralRules` and `Intl.DisplayNames`
+ * used to be as well, but every browser capable of running React 19 / Next 16 has
+ * shipped both for years (PluralRules since 2018, DisplayNames since 2021), so
+ * upstream dropped them in ba6ed6c1 and we followed.
+ */
 export const polyfillIntl = async () => {
   await polyfillLocale();
 };
