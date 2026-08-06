@@ -306,6 +306,12 @@ class PlexTvAPI extends ExternalAPI {
     size: number;
     totalSize: number;
     items: PlexWatchlistItem[];
+    /**
+     * Set when the request failed. This method deliberately swallows its errors and
+     * returns an empty page, which makes a Plex outage indistinguishable from an
+     * empty watchlist — callers that need to tell the difference must check this.
+     */
+    failed?: boolean;
   }> {
     try {
       const watchlistCache = cacheManager.getCache('plexwatchlist');
@@ -418,6 +424,7 @@ class PlexTvAPI extends ExternalAPI {
         size,
         totalSize: 0,
         items: [],
+        failed: true,
       };
     }
   }
@@ -443,12 +450,25 @@ class PlexTvAPI extends ExternalAPI {
 
     do {
       const response = await this.getWatchlist({ size: pageSize, offset });
+
+      // Must throw rather than return a short list. getWatchlist() swallows its
+      // errors and returns an empty page, so a Plex outage looks exactly like an
+      // empty watchlist — and the callers that remove entries would conclude the
+      // item simply is not on the watchlist, skip it, and then mark the media
+      // DELETED, which the sync treats as eligible to re-request. Silently
+      // returning fewer items than exist is the worse failure here.
+      if (response.failed) {
+        throw new Error(
+          `Failed to read the Plex watchlist at offset ${offset}; refusing to ` +
+            `report a partial list`
+        );
+      }
+
       items.push(...response.items);
       totalSize = response.totalSize;
       offset += pageSize;
 
-      // getWatchlist() swallows its own errors and returns an empty page, so
-      // without this an API failure would spin until offset passed totalSize.
+      // A genuinely empty page ends pagination.
       if (response.items.length === 0) {
         break;
       }

@@ -93,6 +93,43 @@ describe('PlexTvAPI.getAllWatchlistItems', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('throws when Plex fails, rather than reporting an empty watchlist', async () => {
+    const api = makeApi();
+    // getWatchlist() swallows its errors and returns an empty page flagged failed.
+    // Returning [] here would make a Plex outage look like "not on the watchlist",
+    // so the caller would skip the removal and then mark the media DELETED — which
+    // the sync treats as eligible to re-request. Observed live as a Plex 504.
+    const getWatchlist = vi.fn(async ({ offset = 0, size = 50 } = {}) => ({
+      offset,
+      size,
+      totalSize: 0,
+      items: [],
+      failed: true,
+    })) as unknown as PlexTvAPI['getWatchlist'];
+    vi.spyOn(api, 'getWatchlist').mockImplementation(getWatchlist);
+
+    await expect(api.getAllWatchlistItems()).rejects.toThrow(
+      /Failed to read the Plex watchlist/
+    );
+  });
+
+  it('throws if a later page fails, so a partial list is never returned', async () => {
+    const api = makeApi();
+    const { getWatchlist } = fakeWatchlist(237);
+    let call = 0;
+    vi.spyOn(api, 'getWatchlist').mockImplementation((async (opts) => {
+      call++;
+      if (call === 3) {
+        return { offset: 100, size: 50, totalSize: 237, items: [], failed: true };
+      }
+      return getWatchlist(opts);
+    }) as unknown as PlexTvAPI['getWatchlist']);
+
+    await expect(api.getAllWatchlistItems()).rejects.toThrow(
+      /Failed to read the Plex watchlist at offset 100/
+    );
+  });
+
   it('stops instead of spinning when a page comes back empty', async () => {
     const api = makeApi();
     // getWatchlist() swallows its own errors and returns an empty page with
