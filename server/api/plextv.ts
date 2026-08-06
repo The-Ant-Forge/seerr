@@ -437,7 +437,9 @@ class PlexTvAPI extends ExternalAPI {
     const pageSize = 50;
     const items: PlexWatchlistItem[] = [];
     let offset = 0;
-    let totalSize = 0;
+    // No initialiser: the do-while body always runs and assigns this before the
+    // condition reads it, so a starting value would be dead.
+    let totalSize: number;
 
     do {
       const response = await this.getWatchlist({ size: pageSize, offset });
