@@ -17,9 +17,16 @@ Last reviewed against the tree on 2026-08-06, after the upstream v3.4.1 merge.
 - [x] ~~**Switch from `sqlite3` to `better-sqlite3`**~~ — Done. TypeORM type changed to
   `better-sqlite3` in `server/datasource.ts`.
 
-  ⚠️ **Has a known consequence:** it broke fresh installs, because `better-sqlite3` is
-  compiled with `SQLITE_DQS=0` and rejects a double-quoted string literal that older
-  migrations rely on. See [Database](#database) below. Existing databases are unaffected.
+  **Decision (2026-08-06): keeping `better-sqlite3`.** It is the newer, better-maintained
+  and more reliable driver — synchronous API, no callback layer, actively released
+  (upstream is still on `sqlite3 ^5.1.7`). This is a deliberate divergence we intend to
+  keep, not drift to be reconciled at the next merge.
+
+  ⚠️ **It does have one known consequence:** it broke fresh installs, because
+  `better-sqlite3` is compiled with `SQLITE_DQS=0` and correctly rejects a double-quoted
+  string literal that older migrations rely on. That is arguably `better-sqlite3` being
+  *right* and the 2020 migration being wrong. Fix the migrations, not the driver — see
+  [Database](#database). Existing databases are unaffected.
 
 - [ ] **Tailwind CSS 3→4** — Complete config rewrite (`tailwind.config.js` → CSS-based
   config), class name changes, PostCSS plugin changes. Every component potentially
@@ -77,6 +84,26 @@ Last reviewed against the tree on 2026-08-06, after the upstream v3.4.1 merge.
 
   Related: the change had to be applied to `src/i18n/locale/en.json` **by hand** because
   `pnpm i18n:extract` does not run — see [Tooling](#tooling).
+
+## Won't fix
+
+- [x] ~~**DNS cache logs a resolution failure for every refresh**~~ — **Decided
+  2026-08-06: not ours to fix.**
+
+  `dns-caching` resolves through `dns.Resolver`, which queries nameservers directly rather
+  than via the OS resolver. On this host c-ares reports its server list as `["127.0.0.1"]`
+  with nothing answering, so every refresh fails while Windows itself resolves fine. The
+  cache has therefore never returned a useful answer, and it produced ~4,300 log lines a
+  day.
+
+  This is a host DNS configuration problem plus upstream's choice of resolution library —
+  neither is Seerr's to correct, and the app works fine because normal HTTP requests go
+  through `dns.lookup()` (the OS path), not the cache.
+
+  **Mitigated rather than fixed:** the logger handed to `DnsCacheManager` now throttles
+  repeats to one line plus an hourly summary, so it no longer buries everything else. If
+  the noise ever returns or matters, turn off Settings → Network → DNS Caching — it is
+  delivering nothing on this machine either way.
 
 ## Tooling
 
