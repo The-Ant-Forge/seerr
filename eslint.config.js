@@ -35,7 +35,9 @@ module.exports = [
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...globals.jest,
+        // Vitest, not Jest — `globals: true` in vitest.config.ts exposes
+        // describe/it/expect/vi, and globals.jest does not include `vi`.
+        ...globals.vitest,
         ...globals.es2021,
       },
     },
@@ -69,6 +71,13 @@ module.exports = [
       'formatjs/no-offset': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }],
+      // Must be off for TypeScript. tsc already reports undefined identifiers, and
+      // no-undef cannot see type-only usage or ambient declarations — it flagged
+      // `React` (as a type namespace), `NodeJS`, `BufferEncoding` and `Middleware`,
+      // 154 false positives that were 82% of every error `pnpm lint` reported.
+      // This is typescript-eslint's own documented recommendation; upstream gets it
+      // for free from the `typescript-eslint` meta-package, which we do not use.
+      'no-undef': 'off',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       'jsx-a11y/no-onchange': 'off',
       '@typescript-eslint/consistent-type-imports': [
