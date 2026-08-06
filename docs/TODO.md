@@ -85,6 +85,54 @@ Last reviewed against the tree on 2026-08-06, after the upstream v3.4.1 merge.
   Related: the change had to be applied to `src/i18n/locale/en.json` **by hand** because
   `pnpm i18n:extract` does not run — see [Tooling](#tooling).
 
+## Lint
+
+`pnpm lint` reported **187 errors** before 2026-08-06. 154 of those were a single
+misconfigured rule (`no-undef` on TypeScript — fixed in `29d38f70`), and 9 more were real
+and fixed the same day. **24 errors remain**, all from `eslint-plugin-react-hooks` v7,
+which ships the React Compiler's static analysis. Triaged below in priority order.
+
+Note our CI cannot catch these: every job in `.github/workflows/ci.yml` is `if: false`.
+Upstream's CI *does* gate on `pnpm lint`, and they run the same
+`eslint-plugin-react-hooks@7.1.1` — but on ESLint 9 with their own config, so their
+results will not match ours.
+
+- [ ] **`react-hooks/set-state-in-render` (1)** — `NotificationTypeSelector/index.tsx:366`.
+  *"Calling setState from useMemo may trigger an infinite loop."* **Highest priority of the
+  remainder** — this is a correctness bug, not a style complaint. A `useMemo` that sets
+  state re-triggers itself; it survives today only because something else stabilises the
+  dependency.
+
+- [ ] **`react-hooks/static-components` (5)** — `UserList/index.tsx:713,721,729,737,745`.
+  Components declared *during* render get a new identity each pass, so React unmounts and
+  remounts them and **their state resets**. Real bug. Lift the declarations out of the
+  component body. Note this file was resolved to upstream's side during the v3.4.1 merge
+  for `#3311`, so the offending code is theirs.
+
+- [ ] **`react-hooks/refs` (11)** — `Layout/PullToRefresh/index.tsx:98,119` (10 of the 11,
+  reported once per violating expression) and `Slider/index.tsx:59`. Refs read during
+  render. Genuinely wrong under concurrent rendering, though usually benign in practice —
+  which is why it has gone unnoticed.
+
+- [ ] **`react-hooks/immutability` (4)** — `BlocklistedTagsSelector/index.tsx:255`,
+  `Settings/SettingsJobsCache/index.tsx:209,216`, `Settings/SettingsMetadata.tsx:318`.
+  *"`handleSubmit` is accessed before it is declared."* Almost certainly Formik render-prop
+  closures capturing a `const` declared later. Needs reading case by case; may be a false
+  positive where the access only happens after mount.
+
+- [ ] **`react-hooks/use-memo` (1)** — `Slider/index.tsx:59`. Wants an inline function
+  expression as the first argument. Cosmetic, but sits on the same line as one of the `refs`
+  errors, so fix them together.
+
+- [ ] **`react-hooks/preserve-manual-memoization` (2)** —
+  `RequestModal/CollectionRequestModal.tsx:186`, `RequestModal/MovieRequestModal.tsx:79`.
+  *"React Compiler has skipped optimizing this component."* **Not a bug** — a missed
+  optimisation. Lowest priority; only worth touching if we ever enable the compiler.
+
+Also outstanding: **119 warnings**, dominated by `@typescript-eslint/no-explicit-any` (54),
+`react-hooks/set-state-in-effect` (35) and `react-hooks/purity` (16). Left as warnings
+deliberately — worth a sweep eventually, not worth blocking on.
+
 ## Won't fix
 
 - [x] ~~**DNS cache logs a resolution failure for every refresh**~~ — **Decided

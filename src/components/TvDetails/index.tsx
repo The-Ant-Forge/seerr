@@ -65,7 +65,6 @@ import {
   MediaType,
 } from '@server/constants/media';
 import type { Crew } from '@server/models/common';
-import { MediaServerType } from '@server/constants/server';
 import type { TvDetails as TvDetailsType } from '@server/models/Tv';
 import axios from 'axios';
 import { countries } from 'country-flag-icons';
