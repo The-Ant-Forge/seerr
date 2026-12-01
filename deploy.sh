@@ -48,7 +48,7 @@ mkdir -p "$DEST"
 # upstream leave their old copy behind. That matters when the runtime picks one
 # by extension: Next resolves next.config.js before next.config.ts, so a stale
 # .js from an older deploy silently wins over the .ts we just copied.
-for stale in next.config.js bin/prepare.js; do
+for stale in next.config.js next.config.ts bin/prepare.js; do
   if [ -e "$DEST/$stale" ]; then
     echo "    removing stale $stale"
     rm -f "$DEST/$stale"
@@ -65,7 +65,7 @@ done
 cp "$SRC/package.json"        "$DEST/"
 cp "$SRC/pnpm-lock.yaml"     "$DEST/"
 cp "$SRC/seerr-api.yml"      "$DEST/"
-cp "$SRC/next.config.ts"     "$DEST/"
+cp "$SRC/next.config.mjs"    "$DEST/"
 cp "$SRC/postcss.config.js"  "$DEST/"
 cp "$SRC/tailwind.config.js" "$DEST/"
 
