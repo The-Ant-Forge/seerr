@@ -1,8 +1,10 @@
+import type { CacheStore } from '@server/lib/cache';
+import logger from '@server/logger';
 import rateLimit from '@server/utils/axiosRateLimit';
 import { proxyRequestInterceptor } from '@server/utils/customProxyAgent';
+import { userAgentRequestInterceptor } from '@server/utils/userAgent';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import axios from 'axios';
-import type NodeCache from 'node-cache';
 
 // 5 minute default TTL (in seconds)
 const DEFAULT_TTL = 300;
@@ -14,7 +16,7 @@ const DEFAULT_ROLLING_BUFFER = 10000;
 const DEFAULT_TIMEOUT = 30000;
 
 export interface ExternalAPIOptions {
-  nodeCache?: NodeCache;
+  nodeCache?: CacheStore;
   headers?: Record<string, unknown>;
   timeout?: number;
   rateLimit?: {
@@ -26,7 +28,7 @@ export interface ExternalAPIOptions {
 class ExternalAPI {
   protected axios: AxiosInstance;
   private baseUrl: string;
-  private cache?: NodeCache;
+  private cache?: CacheStore;
 
   constructor(
     baseUrl: string,
@@ -44,6 +46,7 @@ class ExternalAPI {
       },
     });
     this.axios.interceptors.request.use(proxyRequestInterceptor);
+    this.axios.interceptors.request.use(userAgentRequestInterceptor);
 
     if (options.rateLimit) {
       this.axios = rateLimit(this.axios, {
@@ -56,27 +59,33 @@ class ExternalAPI {
     this.cache = options.nodeCache;
   }
 
+  // transform runs before the cache write.
   protected async get<T>(
     endpoint: string,
     config?: AxiosRequestConfig,
-    ttl?: number
+    ttl?: number,
+    options?: { cache?: CacheStore; transform?: (data: T) => T }
   ): Promise<T> {
+    const cache = options?.cache ?? this.cache;
     const cacheKey = this.serializeCacheKey(endpoint, {
       ...config?.params,
       headers: config?.headers,
     });
-    const cachedItem = this.cache?.get<T>(cacheKey);
+    const cachedItem = cache?.get<T>(cacheKey);
     if (cachedItem) {
       return cachedItem;
     }
 
     const response = await this.axios.get<T>(endpoint, config);
+    const data = options?.transform
+      ? options.transform(response.data)
+      : response.data;
 
-    if (this.cache && ttl !== 0) {
-      this.cache.set(cacheKey, response.data, ttl ?? DEFAULT_TTL);
+    if (cache && ttl !== 0) {
+      cache.set(cacheKey, data, ttl ?? DEFAULT_TTL);
     }
 
-    return response.data;
+    return data;
   }
 
   protected async post<T>(
@@ -128,8 +137,13 @@ class ExternalAPI {
           .then((response) => {
             this.cache?.set(cacheKey, response.data, ttl ?? DEFAULT_TTL);
           })
-          .catch(() => {
-            // Silently ignore background cache refresh failures
+          .catch((e) => {
+            logger.warn('Failed to refresh cached response in background', {
+              label: 'External API',
+              baseUrl: e.config?.baseURL,
+              endpoint,
+              errorMessage: e.message,
+            });
           });
       }
       return cachedItem;
