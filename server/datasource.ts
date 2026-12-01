@@ -93,7 +93,7 @@ function buildSslConfig(): TlsOptions | undefined {
 }
 
 const testConfig: DataSourceOptions = {
-  type: 'sqlite',
+  type: 'better-sqlite3',
   database: ':memory:',
   synchronize: true,
   dropSchema: true,
