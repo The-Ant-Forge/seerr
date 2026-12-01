@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Mock the datasource module to control isPgsql
+// Mock the dbType module to control isPgsql
 let mockIsPgsql = false;
-vi.mock('@server/datasource', () => ({
+vi.mock('@server/utils/dbType', () => ({
   get isPgsql() {
     return mockIsPgsql;
   },

@@ -1,8 +1,9 @@
-import dataSource, { isPgsql } from '@server/datasource';
+import dataSource from '@server/datasource';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { appDataPath } from '@server/utils/appDataVolume';
 import { getAppVersion } from '@server/utils/appVersion';
+import { isPgsql } from '@server/utils/dbType';
 import AdmZip from 'adm-zip';
 import { existsSync } from 'fs';
 import fs from 'fs/promises';
