@@ -155,12 +155,45 @@ container config, e2e config, the OpenAPI server URL and the docs.
 
 ### Dependencies
 - **Added:** `lru-cache@11.2.1`, needed by upstream's bounded TMDB cache (`#3367`). `supertest` and
-  `@types/supertest` were added as dev dependencies for upstream's route tests.
-- **Bumped (same major):** axios 1.19.0, swr 2.5.0, undici 8.10.0, next 16.3.0, react-aria 3.51.0,
-  express-rate-limit 8.6.2, cronstrue 3.24.0, ip-address 10.4.0, plus eslint and tooling
-- **Removed:** `@formatjs/intl-displaynames`, `@formatjs/intl-pluralrules`
-- **Held back deliberately:** better-sqlite3 13, typeorm 1.x, TypeScript 7, Tailwind 4, nodemailer 9,
-  sharp 0.35, adm-zip 0.6. Each needs its own session.
+  `@types/supertest` were added as dev dependencies for upstream's route tests. `vite` is now declared
+  as a dev dependency (see below).
+- **Removed:** `@formatjs/intl-displaynames`, `@formatjs/intl-pluralrules`, `sqlite3`, `@types/adm-zip`
+- **Held back deliberately:** better-sqlite3 13, typeorm 1.x, TypeScript 7, Tailwind 4. Each needs its
+  own session.
+
+---
+
+## Dependency security
+
+### The 7-day release-age cooldown was not running in this repo
+The machine-wide `minimumReleaseAge` lives in pnpm 11's global config. `package.json` pins pnpm 10, which
+never reads that file, so `pnpm config get minimumReleaseAge` printed `undefined` and brand-new releases
+installed without complaint. It is now set in `pnpm-workspace.yaml`, which pnpm 10.16+ reads. Every
+version in this release was resolved with the cooldown active.
+
+### `pnpm audit`: 270 advisories down to 5
+On the app's lockfile: **13 critical / 120 high → 1 critical / 0 high.**
+
+| Change | Clears |
+|---|---|
+| nodemailer 8.0.7 → **10.6.1** | 20 advisories: SMTP and address-parser DoS, recipient injection via comments and groups |
+| next 16.3.0 → **16.4.6** | 19 advisories, critical included |
+| axios 1.19.0 → **1.21.1** | 12 advisories: HTTP/2 DoS, header injection |
+| adm-zip 0.5.17 → **0.6.1** | 8 advisories: SUID bits from untrusted zips, DoS, duplicate-entry confusion. Relevant to Backup & Restore. |
+| zod 4.4.3 → **4.6.7**, typeorm 0.3.29 → **0.3.31**, sharp 0.34.5 → **0.35.5**, undici 8.13.1, ip-address 10.7.6 | memory exhaustion, DoS, TLS validation bypass |
+| In-range refresh of the whole tree | express internals (proxy-addr IP spoofing, body-parser, path-to-regexp, qs), multer, follow-redirects, brace-expansion, js-yaml, picomatch and others |
+| Range-scoped overrides | handlebars (critical, via email-templates), postcss-selector-parser, and email-templates' bundled nodemailer 7. That copy never runs, since we hand it a ready-made transport. |
+| `sqlite3` removed | tar (critical), glob, minimatch, `@tootallnate/once`. Only the in-memory test datasource used it, and it now uses better-sqlite3 like everything else. |
+| `vite` declared directly | 10 advisories. It was peer-installed by vitest and stuck at 7.3.1. |
+
+**Accepted for now:** cross-spawn (via eslint, dev-only; the only fixed version is inside the cooldown
+until about 6 December), glob/minimatch via typeorm and typescript-eslint (the fix is a major; the patterns
+are our own config, not user input), esbuild (low, dev server only).
+
+### Upstream's docs site and issue bot removed
+`gen-docs/` and `bin/duplicate-detector/` are never built or deployed here, and their five workflows were
+already disabled. Their lockfiles accounted for about half of the Dependabot alerts. Same treatment as
+Cypress, Helm and devenv. On future merges, resolve modify/delete conflicts in those paths with `git rm`.
 
 ---
 
@@ -229,6 +262,10 @@ Both were run first against a copy of the production database, then applied to t
 - After deploy: migrations applied, the API responded across requests, media, users, issues, blocklist,
   jobs and Following, and Radarr/Sonarr were reachable. **A real request went end to end: Seerr → Radarr →
   downloading.**
+- Dependency upgrades, before redeploying: an email was sent through the built `PreparedEmail` (nodemailer 10
+  + email-templates + pug) to a local SMTP sink and accepted. `backup.test.ts` round-trips through adm-zip
+  0.6. `next/image` WebP output was byte-identical between the old and new builds (sharp 0.35). After
+  redeploying, all API checks were repeated on live.
 
 ## Known issues
 
