@@ -93,10 +93,27 @@ is pinned, not blocked.
 
 ### Release-age cooldown
 
-A 7-day cooldown is configured globally (`minimumReleaseAge: 10080` minutes in
-`%LOCALAPPDATA%\pnpm\config\config.yaml`). Brand-new versions are withheld until the community has had
-time to spot malware. This is load-bearing — do not disable it to get a fresh release. If something is
-genuinely urgent, say so and justify it rather than silently overriding.
+A 7-day cooldown (`minimumReleaseAge: 10080` minutes) is set in **`pnpm-workspace.yaml`**. Brand-new
+versions are withheld until the community has had time to spot malware. This is load-bearing — do not
+disable it to get a fresh release. If something is genuinely urgent, say so and justify it rather than
+silently overriding.
+
+The machine-wide copy in `%LOCALAPPDATA%\pnpm\config\config.yaml` does **not** apply here: that file
+is pnpm 11 config, and `packageManager` pins pnpm 10, which never reads it. Until 2026-12-01 the
+cooldown was silently off in this repo. Check it is live with `pnpm config get minimumReleaseAge`
+(should print `10080`, not `undefined`).
+
+When the cooldown blocks a security fix, `pnpm install` fails with `ERR_PNPM_NO_MATCHING_VERSION ...
+published by <date>`. Wait for it, or justify an exception; do not drop the setting.
+
+### Security overrides
+
+`pnpm.overrides` in `package.json` carries targeted overrides for vulnerable transitive dependencies
+whose parent has not caught up (`handlebars`, `postcss-selector-parser`, email-templates' bundled
+`nodemailer`, pinned to our own via `$nodemailer`). The others are range-scoped (`pkg@<fixed`) so they
+stop applying once the parent moves past them.
+`sqlite3: "-"` removes the legacy driver that typeorm resolves as an optional peer — we use
+better-sqlite3 everywhere, tests included. Re-check with `pnpm audit` after every upstream merge.
 
 `onlyBuiltDependencies` in `package.json` lists the packages allowed to run install scripts
 (`better-sqlite3`, `bcrypt`, `sharp`, `@swc/core`). Native modules sometimes need an explicit

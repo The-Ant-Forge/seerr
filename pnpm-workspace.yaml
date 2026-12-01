@@ -1,0 +1,10 @@
+# Project-level pnpm settings.
+#
+# The repo pins pnpm 10 via `packageManager`, and pnpm 10 does not read the
+# pnpm 11 global config (%LOCALAPPDATA%\pnpm\config\config.yaml) where the
+# machine-wide 7-day cooldown lives. Without this file the cooldown silently
+# does not apply here. Keep it in sync with the global value.
+
+# Refuse versions published less than 7 days ago (minutes). Main defence
+# against compromised releases that are caught and pulled within days.
+minimumReleaseAge: 10080
