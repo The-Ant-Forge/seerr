@@ -245,6 +245,18 @@ tag — measuring against the tag understates it badly.
 See `docs/Spec-Upstream-v3.4.1-Migration.md` for the full worked example, including the
 resolution decisions and the traps.
 
+**Paths we deleted on purpose.** Upstream keeps editing these, so each merge raises
+modify/delete conflicts on them. Keep them deleted — do not resolve in upstream's favour:
+
+```bash
+git rm -rq --ignore-unmatch .github cypress gen-docs bin/duplicate-detector \
+  devenv.nix devenv.yaml devenv.lock cypress.config.ts
+```
+
+`.github/` is entirely ours now: only `.github/workflows/ci.yml` (build, test, `audit:spec`,
+production `pnpm audit`). After the `git rm` above, restore it with
+`git checkout HEAD -- .github/workflows/ci.yml`.
+
 When merging or cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)
 - Dependency version mismatches (we may be ahead or behind upstream)
