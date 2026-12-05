@@ -257,6 +257,8 @@ git rm -rq --ignore-unmatch .github cypress gen-docs bin/duplicate-detector \
 production `pnpm audit`). After the `git rm` above, restore it with
 `git checkout HEAD -- .github/workflows/ci.yml`.
 
+**Actions are disabled on the repo (2026-12-05)** to save runner minutes — the workflow is kept for when it is re-enabled (Settings → Actions, or `gh api -X PUT repos/The-Ant-Forge/<repo>/actions/permissions -F enabled=true`). Gates run locally.
+
 When merging or cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)
 - Dependency version mismatches (we may be ahead or behind upstream)
