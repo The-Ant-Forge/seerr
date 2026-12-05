@@ -249,7 +249,7 @@ resolution decisions and the traps.
 modify/delete conflicts on them. Keep them deleted — do not resolve in upstream's favour:
 
 ```bash
-git rm -rq --ignore-unmatch .github cypress gen-docs bin/duplicate-detector \
+git rm -rq --ignore-unmatch .github charts cypress gen-docs bin/duplicate-detector \
   devenv.nix devenv.yaml devenv.lock cypress.config.ts
 ```
 
