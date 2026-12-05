@@ -155,10 +155,10 @@ deliberately — worth a sweep eventually, not worth blocking on.
 
 ## CI and releases
 
-GitHub Actions is **disabled on the repo** (2026-12-05) to save runner minutes; every gate runs
-locally before a commit. `.github/workflows/ci.yml` is kept, ready for when it is switched back on.
+GitHub Actions is **on** (re-enabled 2026-12-05). `ci.yml` is manual-only (`workflow_dispatch`);
+`release.yml` builds the Windows x64 zip on `v*` tag push. Every gate still runs locally before a commit.
 
-- [ ] **Release workflow** — a `workflow_dispatch` (or tag-push) workflow that builds a release
+- [x] ~~**Release workflow**~~ — Done: `.github/workflows/release.yml`. Tag push (or `gh workflow run release.yml -f tag=<tag>`) builds, tests, stages the `deploy.sh` payload with hoisted production `node_modules` (win32-x64 natives included, so the zip is runnable with Node 22+), and attaches zip + sha256 to the release (DRAFT created from `docs/release-notes-<tag>.md` or generated notes if absent). `ci.yml` stays manual. Original plan, for reference: — a `workflow_dispatch` (or tag-push) workflow that builds a release
   for us instead of doing it by hand:
   - `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `pnpm audit:spec`
   - packages what `deploy.sh` copies (`dist/`, `.next/`, `public/`, `package.json`,
