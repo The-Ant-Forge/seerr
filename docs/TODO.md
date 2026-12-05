@@ -167,6 +167,11 @@ GitHub Actions is **on** (re-enabled 2026-12-05). `ci.yml` is manual-only (`work
     target
   - creates the GitHub release from `docs/release-notes-v<tag>.md`
   - needs Actions re-enabled; decide whether `ci.yml` goes back on with it or stays manual
+- [ ] **`tar` advisories (21, dev-only)** — reached only through `node-gyp` (devDependency, used to
+  build better-sqlite3), which pins `tar@^7` even at its latest (13.1.0). Every fix is in `tar@8`, and
+  an override to `^8.0.2` was tried on 2026-12-05: node-gyp's header download then crashes
+  (`TypeError: extract needs input or file`), so native rebuilds break. Never shipped — `pnpm audit --prod`
+  doesn't see it. Wait for a node-gyp release on tar 8 (or a 7.x backport), then drop this item.
 - [ ] **Bump `cross-spawn`** (on or after 2026-12-06, when 7.1.2 clears the 7-day cooldown):
   `pnpm update cross-spawn`, then `pnpm audit --prod --audit-level=high` should pass. It is
   the only thing keeping the `dependency-audit` CI job red.
