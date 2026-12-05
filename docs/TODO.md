@@ -153,6 +153,24 @@ deliberately — worth a sweep eventually, not worth blocking on.
   the noise ever returns or matters, turn off Settings → Network → DNS Caching — it is
   delivering nothing on this machine either way.
 
+## CI and releases
+
+GitHub Actions is **disabled on the repo** (2026-12-05) to save runner minutes; every gate runs
+locally before a commit. `.github/workflows/ci.yml` is kept, ready for when it is switched back on.
+
+- [ ] **Release workflow** — a `workflow_dispatch` (or tag-push) workflow that builds a release
+  for us instead of doing it by hand:
+  - `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `pnpm audit:spec`
+  - packages what `deploy.sh` copies (`dist/`, `.next/`, `public/`, `package.json`,
+    `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `seerr-api.yml`, `next.config.mjs`, the tray
+    scripts, `bin/prepare.mjs`) into a zip — no `node_modules`, native modules are built on the
+    target
+  - creates the GitHub release from `docs/release-notes-v<tag>.md`
+  - needs Actions re-enabled; decide whether `ci.yml` goes back on with it or stays manual
+- [ ] **Bump `cross-spawn`** (on or after 2026-12-06, when 7.1.2 clears the 7-day cooldown):
+  `pnpm update cross-spawn`, then `pnpm audit --prod --audit-level=high` should pass. It is
+  the only thing keeping the `dependency-audit` CI job red.
+
 ## Tooling
 
 - [ ] **`ts-node` scripts fail to resolve `@types/node`** — `pnpm i18n:extract` and
