@@ -91,8 +91,8 @@ jobs:
         working-directory: stage/${{ env.NAME }}
         run: |
           find node_modules -name '*.node' | sort
-          for pat in better_sqlite3.node bcrypt_lib.node 'sharp-win32-x64.node'; do
-            test -n "$(find node_modules -name "$pat" -print -quit)" || { echo "missing native binary: $pat"; exit 1; }
+          for pat in better-sqlite3/build/Release/better_sqlite3.node bcrypt/prebuilds/win32-x64/bcrypt.node '@img/sharp-win32-x64/lib/*.node'; do
+            test -n "$(find node_modules -path "node_modules/$pat" -print -quit)" || { echo "missing native binary: $pat"; exit 1; }
           done
           if [ -n "$(find node_modules -type l -print -quit)" ]; then echo "symlinks found in node_modules"; find node_modules -type l | head; exit 1; fi
 
