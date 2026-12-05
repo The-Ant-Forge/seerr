@@ -5,9 +5,8 @@
 # means something landed without them.
 name: CI
 
+# Manual only: we do not rely on CI on every push (runner minutes); run it from the Actions tab.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
