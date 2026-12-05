@@ -258,7 +258,7 @@ production `pnpm audit`) and `.github/workflows/release.yml` (Windows x64 zip). 
 above, restore them with
 `git checkout HEAD -- .github/workflows/ci.yml .github/workflows/release.yml`.
 
-**Actions is on (re-enabled 2026-12-05).** `ci.yml` is manual-only (`workflow_dispatch`) to save runner minutes; gates still run locally. `release.yml` builds the win-x64 zip (`seerr-<tag>-win-x64.zip` + `.sha256`, hoisted production `node_modules` inside) on every `v*` tag push and attaches it to the release, creating a DRAFT if none exists. Run it by hand with `gh workflow run release.yml` (no tag = test build, artifact only) or `-f tag=<tag>` to (re)attach to an existing release. The target machine needs Node 22+.
+**Actions is on (re-enabled 2026-12-05).** `ci.yml` runs on every push to `main` (public repo: standard runners are free) and can be run by hand; gates still run locally first. `release.yml` builds the win-x64 zip (`seerr-<tag>-win-x64.zip` + `.sha256`, hoisted production `node_modules` inside) on every `v*` tag push and attaches it to the release, creating a DRAFT if none exists. Run it by hand with `gh workflow run release.yml` (no tag = test build, artifact only) or `-f tag=<tag>` to (re)attach to an existing release. The target machine needs Node 22+.
 
 When merging or cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)

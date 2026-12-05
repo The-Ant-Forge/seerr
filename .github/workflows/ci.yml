@@ -5,8 +5,11 @@
 # means something landed without them.
 name: CI
 
-# Manual only: we do not rely on CI on every push (runner minutes); run it from the Actions tab.
+# Runs on every push: public repo, so standard runners cost nothing, and it is
+# the only check that does not depend on this one machine.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
