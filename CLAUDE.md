@@ -254,10 +254,11 @@ git rm -rq --ignore-unmatch .github cypress gen-docs bin/duplicate-detector \
 ```
 
 `.github/` is entirely ours now: only `.github/workflows/ci.yml` (build, test, `audit:spec`,
-production `pnpm audit`). After the `git rm` above, restore it with
-`git checkout HEAD -- .github/workflows/ci.yml`.
+production `pnpm audit`) and `.github/workflows/release.yml` (Windows x64 zip). After the `git rm`
+above, restore them with
+`git checkout HEAD -- .github/workflows/ci.yml .github/workflows/release.yml`.
 
-**Actions are disabled on the repo (2026-12-05)** to save runner minutes — the workflow is kept for when it is re-enabled (Settings → Actions, or `gh api -X PUT repos/The-Ant-Forge/<repo>/actions/permissions -F enabled=true`). Gates run locally.
+**Actions is on (re-enabled 2026-12-05).** `ci.yml` is manual-only (`workflow_dispatch`) to save runner minutes; gates still run locally. `release.yml` builds the win-x64 zip (`seerr-<tag>-win-x64.zip` + `.sha256`, hoisted production `node_modules` inside) on every `v*` tag push and attaches it to the release, creating a DRAFT if none exists. Run it by hand with `gh workflow run release.yml` (no tag = test build, artifact only) or `-f tag=<tag>` to (re)attach to an existing release. The target machine needs Node 22+.
 
 When merging or cherry-picking, watch for:
 - Conflicts with our custom features (actor subscriptions, override rules, etc.)
